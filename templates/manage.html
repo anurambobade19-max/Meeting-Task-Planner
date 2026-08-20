@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>College Management Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --primary-soft: #f5f3ff;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --status-todo: #94a3b8;
+  --status-progress: #f59e0b;
+  --status-done: #10b981;
+  --priority-high: #ef4444;
+  --priority-med: #f59e0b;
+  --priority-low: #3b82f6;
+  --radius: 16px;
+  --shadow: 0 4px 20px -2px rgba(124, 58, 237, 0.08);
+  --modal-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+body {
+  background: #f8fafc;
+  color: var(--text-main);
+  min-height: 100vh;
+  padding-bottom: 3rem;
+}
+
+.app-header {
+  background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
+  color: white;
+  padding: 1.1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 20px rgba(124, 58, 237, 0.2);
+}
+
+.brand { display: flex; align-items: center; gap: 0.85rem; }
+.brand-icon {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+  color: white; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.3rem;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+}
+
+.brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.brand p { font-size: 0.78rem; color: #ede9fe; font-weight: 500; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tab-navigation {
+  display: flex; gap: 0.5rem; background: rgba(255, 255, 255, 0.1); padding: 0.35rem; border-radius: 12px; backdrop-filter: blur(8px);
+}
+
+.tab-btn {
+  padding: 0.55rem 1.1rem; border: none; border-radius: 8px;
+  font-weight: 600; font-size: 0.85rem; color: #ede9fe;
+  background: transparent; cursor: pointer; transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background: #ffffff; color: var(--primary);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.container { max-width: 1400px; margin: 1.75rem auto; padding: 0 1.5rem; }
+
+.metrics-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 1.75rem;
+}
+
+.metric-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem 1.5rem; box-shadow: var(--shadow);
+  display: flex; justify-content: space-between; align-items: center;
+  position: relative; overflow: hidden;
+}
+.metric-card::after {
+  content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+  background: var(--primary);
+}
+
+.metric-title { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; }
+.metric-value { font-size: 1.75rem; font-weight: 800; color: var(--text-main); }
+.metric-pill { font-size: 0.725rem; padding: 0.3rem 0.65rem; border-radius: 999px; font-weight: 700; background: var(--primary-soft); color: var(--primary); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.planner-layout { display: grid; grid-template-columns: 1.4fr 1.1fr; gap: 1.5rem; }
+.manage-layout { display: grid; grid-template-columns: 460px 1fr; gap: 1.5rem; align-items: start; }
+
+@media (max-width: 980px) {
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .planner-layout, .manage-layout { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--surface); border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 1.5rem; box-shadow: var(--shadow);
+}
+
+.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+.panel-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+
+.form-group { margin-bottom: 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+
+label { font-size: 0.825rem; font-weight: 700; color: #1e293b; }
+
+input, select, textarea {
+  width: 100%; background: #ffffff; border: 1px solid var(--border);
+  color: var(--text-main); padding: 0.75rem 0.9rem; border-radius: 12px; font-size: 0.875rem; outline: none;
+  transition: all 0.2s ease; resize: vertical;
+}
+
+input::placeholder, textarea::placeholder { color: #a0aec0; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); }
+
+.btn {
+  padding: 0.75rem 1.25rem; border: none; border-radius: 12px; font-weight: 700; font-size: 0.9rem;
+  cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+}
+
+.btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary { background: #f1f5f9; color: var(--text-main); border: 1px solid var(--border); }
+.btn-secondary:hover { background: #e2e8f0; }
+
+.meeting-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+@media (max-width: 640px) { .meeting-grid { grid-template-columns: 1fr; } }
+
+.meeting-card {
+  border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem;
+  background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.02); transition: transform 0.2s ease;
+}
+.meeting-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(124, 58, 237, 0.08); }
+
+.badge { font-size: 0.7rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
+.badge-todo { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.badge-progress { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.badge-completed { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.badge-upcoming { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+
+.task-list { 
+  list-style: none; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 1rem; 
+  max-height: 560px; 
+  overflow-y: auto; 
+  padding-right: 6px; 
+}
+
+.task-list::-webkit-scrollbar { width: 6px; }
+.task-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+.task-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+
+.task-item { 
+  border: 1px solid var(--border); 
+  border-radius: 14px; 
+  padding: 1.25rem; 
+  background: #ffffff; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 0.85rem; 
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.task-item:hover {
+  border-color: #c4b5fd;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.08);
+}
+
+.task-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.task-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); line-height: 1.35; }
+.task-meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted); }
+.priority-tag { font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+
+.task-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  border-top: 1px solid #f1f5f9; padding-top: 0.85rem; margin-top: 0.2rem;
+}
+
+.task-date { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 0.3rem; }
+.task-actions-group { display: flex; gap: 0.5rem; }
+
+.progress-bar-bg { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.progress-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+.user-feed { list-style: none; display: flex; flex-direction: column; gap: 1rem; max-height: 640px; overflow-y: auto; }
+.user-card { border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; background: #ffffff; display: flex; flex-direction: column; gap: 0.85rem; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.user-name { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; color: #1e293b; }
+.tag-group { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: flex-end; }
+.tag { font-size: 0.7rem; font-weight: 700; padding: 0.3rem 0.65rem; border-radius: 6px; text-transform: uppercase; white-space: nowrap; }
+.tag-role { background: #fdf4ff; color: #a21caf; border: 1px solid #f5d0fe; }
+.tag-dept { background: var(--primary-soft); color: var(--primary); border: 1px solid #ddd6fe; line-height: 1.4; white-space: normal; }
+.card-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; }
+
+.btn-sm { padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #f8fafc; transition: all 0.2s ease; }
+.btn-sm:hover { background: #e2e8f0; }
+
+.filter-bar { display: flex; gap: 0.4rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.filter-pill { font-size: 0.78rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease; }
+.filter-pill:hover { background: #f1f5f9; }
+.filter-pill.active { background: var(--primary-soft); color: var(--primary); border-color: #ddd6fe; font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+   
+    <div>
+      <h1>MeetHub</h1>
+      <p>Unified Operations, Users & Department Directory</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="tab-navigation">
+      <button class="tab-btn active" onclick="switchTab('plannerTab', this)">Planner & Schedule</button>
+      <button class="tab-btn" onclick="switchTab('usersTab', this)">HOD & Principal Directory</button>
+    </div>
+    <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.5rem 1rem; background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);" onclick="backToDashboard()">Back to Dashboard</button>
+  </div>
+</header>
+
+<div class="container">
+  <section class="metrics-grid">
+    <div class="metric-card">
+      <div>
+        <div class="metric-title">Leadership & HODs</div>
+        <div class="metric-value" id="metricUsers">10</div>
+      </div>
+      <span class="metric-pill">Directory</span>
+    </div>
+    <div class="metric-card">
+      <div>
+        <div class="metric-title">Scheduled Briefings</div>
+        <div class="metric-value" id="metricMeetings">4</div>
+      </div>
+      <span class="metric-pill" style="background: #f5f3ff; color: #6d28d9;">Calendar</span>
+    </div>
+    <div class="metric-card">
+      <div>
+        <div class="metric-title">Active Work Items</div>
+        <div class="metric-value" id="metricTasks">4</div>
+      </div>
+      <span class="metric-pill" style="background: #fef3c7; color: #b45309;">Tracked</span>
+    </div>
+    <div class="metric-card">
+      <div>
+        <div class="metric-title">Resolved Tasks</div>
+        <div class="metric-value" id="metricDone">1</div>
+      </div>
+      <span class="metric-pill" style="background: #ecfdf5; color: #047857;">Completed</span>
+    </div>
+  </section>
+
+  <!-- TAB 1: Planner & Schedule -->
+  <main id="plannerTab" class="tab-content active">
+    <div class="planner-layout">
+      <!-- Meetings Panel -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Institutional Meeting Schedule</h2>
+          <button class="btn btn-primary" style="font-size: 0.8rem; padding: 0.45rem 0.85rem;" onclick="openMeetingModal()">+ Schedule Meeting</button>
+        </div>
+        <div class="meeting-grid" id="meetingsContainer">
+          <!-- Dynamic Meetings -->
+        </div>
+      </section>
+
+      <!-- Tasks Board Panel -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Operational Task Tracker</h2>
+          <button class="btn btn-primary" style="font-size: 0.8rem; padding: 0.45rem 0.85rem;" onclick="openTaskModal()">+ Add Task</button>
+        </div>
+        <div class="filter-bar">
+          <button class="filter-pill active" onclick="filterTasks('ALL', this)">All Tasks</button>
+          <button class="filter-pill" onclick="filterTasks('To Do', this)">To Do</button>
+          <button class="filter-pill" onclick="filterTasks('In Progress', this)">In Progress</button>
+          <button class="filter-pill" onclick="filterTasks('Completed', this)">Done</button>
+        </div>
+        <ul class="task-list" id="taskContainer">
+          <!-- Dynamic Operational Tasks -->
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- TAB 2: User & Resource Management -->
+  <main id="usersTab" class="tab-content">
+    <div class="manage-layout">
+      <!-- Register User Form -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" style="color: var(--primary); font-weight: 800; font-size: 1.2rem;">
+            <span style="color: var(--primary); font-size: 1.3rem;">+</span> Register Leadership / HOD
+          </h2>
+        </div>
+        <form id="userForm">
+          <div class="form-group">
+            <label for="userName">Full Name & Title</label>
+            <input type="text" id="userName" placeholder="e.g., Dr. John Doe" required />
+          </div>
+          <div class="form-group">
+            <label for="userEmail">Official Email</label>
+            <input type="email" id="userEmail" placeholder="e.g., john.doe@college.edu" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="userRole">Designation</label>
+              <select id="userRole">
+                <option value="Head of Department (HOD)">Head of Department (HOD)</option>
+                <option value="Principal">Principal</option>
+                <option value="Employee">Employee</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="userDept">Department</label>
+              <select id="userDept">
+                <option value="Artificial Intelligence and Data Science">Artificial Intelligence and Data Science</option>
+                <option value="Computer Engineering">Computer Engineering</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics and Telecommunication Engineering">Electronics and Telecommunication Engineering</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Electrical Engineering">Electrical Engineering</option>
+                <option value="Robotics and Automation">Robotics and Automation</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="userStatus">Status</label>
+            <select id="userStatus">
+              <option value="Active">Active</option>
+              <option value="On Leave">On Leave</option>
+              <option value="In Meeting">In Meeting</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;">Add HOD / Principal Profile</button>
+        </form>
+      </section>
+
+      <!-- User Directory Feed -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Principal & HOD Directory</h2>
+          <button class="btn btn-secondary" style="font-size: 0.775rem; padding: 0.35rem 0.65rem;" onclick="resetDirectory()">Reset Directory</button>
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <input type="text" id="userSearch" placeholder="Search by name, department, or designation..." />
+        </div>
+        <ul id="userFeed" class="user-feed">
+          <!-- Dynamic Directory Feed -->
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Meeting Modal -->
+<div class="modal-overlay" id="meetingModal" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.45); backdrop-filter:blur(4px); display:flex; justify-content:center; align-items:center; opacity:0; pointer-events:none; transition:opacity 0.2s ease; z-index:1000; padding:1rem;">
+  <div class="modal-content" style="background:#ffffff; width:100%; max-width:520px; border-radius:var(--radius); box-shadow:var(--modal-shadow); padding:1.75rem; border:1px solid var(--border);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.0rem;">
+      <h3 style="font-size:1.1rem; font-weight:700;">Schedule College Briefing</h3>
+      <button style="background:none; border:none; font-size:1.25rem; cursor:pointer;" onclick="closeMeetingModal()">&times;</button>
+    </div>
+    <form id="meetingForm">
+      <div class="form-group">
+        <label>Meeting Subject & Objective</label>
+        <input type="text" id="mTitle" placeholder="e.g., Accreditation Review Meeting" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Timestamp</label>
+          <input type="datetime-local" id="mTime" required />
+        </div>
+        <div class="form-group">
+          <label>Convened By (Host)</label>
+          <input type="text" id="mHost" placeholder="e.g., Dr. A. Smith (Principal)" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Venue / Location</label>
+        <input type="text" id="mLocation" placeholder="e.g., Main Conference Hall, Campus" required />
+      </div>
+      <div class="form-group">
+        <label>Zoom Meeting Link (Optional)</label>
+        <input type="url" id="mZoom" placeholder="e.g., https://zoom.us/j/1234567890" />
+      </div>
+      <div class="form-group">
+        <label>Agenda Outline</label>
+        <textarea id="mDesc" rows="3" placeholder="Outline main agenda points..." required></textarea>
+      </div>
+      <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.25rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeMeetingModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Confirm Schedule</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Task Modal -->
+<div class="modal-overlay" id="taskModal" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.45); backdrop-filter:blur(4px); display:flex; justify-content:center; align-items:center; opacity:0; pointer-events:none; transition:opacity 0.2s ease; z-index:1000; padding:1rem;">
+  <div class="modal-content" style="background:#ffffff; width:100%; max-width:500px; border-radius:var(--radius); box-shadow:var(--modal-shadow); padding:1.75rem; border:1px solid var(--border);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h3 style="font-size:1.1rem; font-weight:700;">Assign Operational Task</h3>
+      <button style="background:none; border:none; font-size:1.25rem; cursor:pointer;" onclick="closeTaskModal()">&times;</button>
+    </div>
+    <form id="taskForm">
+      <div class="form-group">
+        <label>Task Deliverable Title</label>
+        <input type="text" id="tTitle" placeholder="e.g., Submit AI & DS Department Syllabus Report" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Assigned Person / HOD</label>
+          <input type="text" id="tAssignee" placeholder="e.g., Dr. Jane Doe" required />
+        </div>
+        <div class="form-group">
+          <label>Priority Level</label>
+          <select id="tPriority">
+            <option value="High">High Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="Low">Low Priority</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Workflow Status</label>
+          <select id="tStatus">
+            <option value="To Do">To Do</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Deadline</label>
+          <input type="date" id="tDueDate" required />
+        </div>
+      </div>
+      <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.25rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Allocate Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem('college_hub_users')) || [
+  { id: 1, name: "Dr. A. Smith", email: "principal@college.edu", role: "Principal", dept: "College Administration", status: "Active" },
+  { id: 2, name: "Dr. Jane Doe", email: "hod.aids@college.edu", role: "Head of Department (HOD)", dept: "Artificial Intelligence and Data Science", status: "Active" },
+  { id: 3, name: "Dr. Robert Johnson", email: "hod.comp@college.edu", role: "Head of Department (HOD)", dept: "Computer Engineering", status: "Active" },
+  { id: 4, name: "Prof. Emily Davis", email: "principal.it@college.edu", role: "Principal", dept: "Information Technology", status: "Active" },
+  { id: 5, name: "Dr. Michael Brown", email: "hod.entc@college.edu", role: "Head of Department (HOD)", dept: "Electronics and Telecommunication Engineering", status: "Active" },
+  { id: 6, name: "Dr. David Wilson", email: "principal.mech@college.edu", role: "Principal", dept: "Mechanical Engineering", status: "Active" },
+  { id: 7, name: "Prof. James Taylor", email: "hod.civil@college.edu", role: "Head of Department (HOD)", dept: "Civil Engineering", status: "Active" },
+  { id: 8, name: "Dr. William Anderson", email: "hod.elect@college.edu", role: "Head of Department (HOD)", dept: "Electrical Engineering", status: "Active" },
+  { id: 9, name: "Prof. Sarah Thomas", email: "hod.fe@college.edu", role: "Head of Department (HOD)", dept: "First Year Engineering", status: "Active" },
+  { id: 10, name: "Dr. Charles Jackson", email: "hod.mba@college.edu", role: "Head of Department (HOD)", dept: "Master of Business Administration (MBA)", status: "Active" }
+];
+
+let meetings = JSON.parse(localStorage.getItem('college_hub_meetings')) || [
+  { id: 1, title: "Principal & HODs Monthly Council", time: "2026-06-10T10:00", host: "Dr. A. Smith", location: "Main Conference Hall", zoomUrl: "https://zoom.us/j/99911122233", desc: "Reviewing departmental progress and upcoming university examinations." },
+  { id: 2, title: "AI & DS Curriculum Enhancement", time: "2026-06-12T14:30", host: "Dr. Jane Doe", location: "AI & DS Seminar Hall", zoomUrl: "https://zoom.us/j/44455566677", desc: "Integrating advanced deep learning frameworks and industry projects." },
+  { id: 3, title: "Accreditation Meeting", time: "2026-06-15T09:00", host: "Dr. A. Smith", location: "Boardroom Alpha", zoomUrl: "https://zoom.us/j/88899900011", desc: "Documentation verification and criteria finalization across departments." },
+  { id: 4, title: "Research & Development Grants Sync", time: "2026-06-18T11:15", host: "Dr. Jane Doe", location: "R&D Wing Suite B", zoomUrl: "https://zoom.us/j/55544433322", desc: "Encouraging faculty patent filings and funded research proposals." }
+];
+
+let tasks = JSON.parse(localStorage.getItem('college_hub_tasks')) || [
+  { id: 1, title: "Submit AI & DS lab upgradation proposal", assignee: "Dr. Jane Doe", priority: "High", status: "In Progress", dueDate: "2026-06-08" },
+  { id: 2, title: "Compile departmental evaluation files", assignee: "Dr. Robert Johnson", priority: "High", status: "To Do", dueDate: "2026-06-14" },
+  { id: 3, title: "Finalize internal exam timetables", assignee: "Prof. Sarah Thomas", priority: "Medium", status: "Completed", dueDate: "2026-06-05" },
+  { id: 4, title: "Organize industrial visit for final year students", assignee: "Prof. Emily Davis", priority: "High", status: "To Do", dueDate: "2026-06-20" }
+];
+
+let currentTaskFilter = 'ALL';
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+
+  document.getElementById('userForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const newUser = {
+      id: Date.now(),
+      name: document.getElementById('userName').value,
+      email: document.getElementById('userEmail').value,
+      role: document.getElementById('userRole').value,
+      dept: document.getElementById('userDept').value,
+      status: document.getElementById('userStatus').value
+    };
+    users.push(newUser);
+    saveAndRenderUsers();
+    document.getElementById('userForm').reset();
+  });
+
+  document.getElementById('meetingForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const zoomInput = document.getElementById('mZoom').value.trim();
+    const newMeeting = {
+      id: Date.now(),
+      title: document.getElementById('mTitle').value,
+      time: document.getElementById('mTime').value,
+      host: document.getElementById('mHost').value,
+      location: document.getElementById('mLocation').value,
+      zoomUrl: zoomInput ? zoomInput : "https://zoom.us/",
+      desc: document.getElementById('mDesc').value
+    };
+    meetings.push(newMeeting);
+    saveAndRenderMeetings();
+    closeMeetingModal();
+    document.getElementById('meetingForm').reset();
+  });
+
+  document.getElementById('taskForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const newTask = {
+      id: Date.now(),
+      title: document.getElementById('tTitle').value,
+      assignee: document.getElementById('tAssignee').value,
+      priority: document.getElementById('tPriority').value,
+      status: document.getElementById('tStatus').value,
+      dueDate: document.getElementById('tDueDate').value
+    };
+    tasks.push(newTask);
+    saveAndRenderTasks();
+    closeTaskModal();
+    document.getElementById('taskForm').reset();
+  });
+
+  document.getElementById('userSearch').addEventListener('input', () => {
+    renderUsers();
+  });
+});
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(tb => tb.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function filterTasks(status, btn) {
+  currentTaskFilter = status;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+}
+
+function renderAll() {
+  renderMeetings();
+  renderTasks();
+  renderUsers();
+  updateMetrics();
+}
+
+function updateMetrics() {
+  document.getElementById('metricUsers').textContent = users.length;
+  document.getElementById('metricMeetings').textContent = meetings.length;
+  document.getElementById('metricTasks').textContent = tasks.length;
+  document.getElementById('metricDone').textContent = tasks.filter(t => t.status === 'Completed').length;
+}
+
+function renderMeetings() {
+  const container = document.getElementById('meetingsContainer');
+  container.innerHTML = '';
+  if(meetings.length === 0) {
+    container.innerHTML = `<div style="grid-column: span 2; text-align:center; padding:2rem; color:var(--text-muted);">No scheduled briefings found.</div>`;
+    return;
+  }
+  meetings.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'meeting-card';
+    const zoomLink = m.zoomUrl || "https://zoom.us/";
+    div.innerHTML = `
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <strong style="font-size:0.95rem;">${m.title}</strong>
+          <span class="badge badge-upcoming">Scheduled</span>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;">
+          ${m.time.replace('T', ' ')} | Host: ${m.host}
+        </div>
+        <div style="font-size:0.75rem; color:var(--primary); font-weight:600; margin-top:0.2rem;">
+          ${m.location}
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.6rem;">${m.desc}</p>
+      </div>
+      <div style="display:flex; gap:0.5rem; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:0.75rem;">
+        <a href="${zoomLink}" target="_blank" class="btn-sm" style="background:var(--primary); color:white; text-decoration:none; display:inline-flex; align-items:center; gap:0.3rem;" title="Join Live Meeting">
+          Join Live (Zoom)
+        </a>
+        <button class="btn-sm" style="color:#dc2626;" onclick="deleteMeeting(${m.id})">Cancel Briefing</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderTasks() {
+  const container = document.getElementById('taskContainer');
+  container.innerHTML = '';
+  const filtered = tasks.filter(t => currentTaskFilter === 'ALL' || t.status === currentTaskFilter);
+  
+  if(filtered.length === 0) {
+    container.innerHTML = `<li style="text-align:center; padding:2.5rem; color:var(--text-muted); background:#ffffff; border-radius:14px; border:1px dashed var(--border);">No operational tasks found for this filter.</li>`;
+    return;
+  }
+
+  filtered.forEach(t => {
+    const li = document.createElement('li');
+    li.className = 'task-item';
+
+    let statusClass = 'badge-todo';
+    if (t.status === 'In Progress') statusClass = 'badge-progress';
+    if (t.status === 'Completed') statusClass = 'badge-completed';
+
+    let priorityColor = '#ef4444';
+    if (t.priority === 'Medium') priorityColor = '#f59e0b';
+    if (t.priority === 'Low') priorityColor = '#3b82f6';
+
+    let progressPercent = '15%';
+    let progressBg = '#94a3b8';
+    if (t.status === 'In Progress') { progressPercent = '55%'; progressBg = '#f59e0b'; }
+    if (t.status === 'Completed') { progressPercent = '100%'; progressBg = '#10b981'; }
+
+    li.innerHTML = `
+      <div class="task-header">
+        <div class="task-title">${t.title}</div>
+        <span class="badge ${statusClass}">${t.status}</span>
+      </div>
+
+      <div class="task-meta-row">
+        <span>Assigned HOD: <strong style="color:var(--text-main);">${t.assignee}</strong></span>
+        <span class="priority-tag" style="color:${priorityColor};">
+          <span style="width:7px; height:7px; border-radius:50%; background:${priorityColor}; display:inline-block;"></span>
+          ${t.priority} Priority
+        </span>
+      </div>
+
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width: ${progressPercent}; background: ${progressBg};"></div>
+      </div>
+
+      <div class="task-footer">
+        <div class="task-date">
+          Due: ${t.dueDate}
+        </div>
+        <div class="task-actions-group">
+          <button class="btn-sm" onclick="advanceTaskStatus(${t.id})" title="Advance Workflow Status">
+            Progress Status
+          </button>
+          <button class="btn-sm" style="color:#dc2626;" onclick="deleteTask(${t.id})" title="Remove Task">
+            Delete
+          </button>
+        </div>
+      </div>
+    `;
+    container.appendChild(li);
+  });
+}
+
+function renderUsers() {
+  const feed = document.getElementById('userFeed');
+  const searchVal = document.getElementById('userSearch').value.toLowerCase();
+  feed.innerHTML = '';
+  const filtered = users.filter(u => 
+    u.name.toLowerCase().includes(searchVal) ||
+    u.email.toLowerCase().includes(searchVal) ||
+    u.role.toLowerCase().includes(searchVal) ||
+    u.dept.toLowerCase().includes(searchVal)
+  );
+  if(filtered.length === 0) {
+    feed.innerHTML = `<li style="text-align:center; padding:2rem; color:var(--text-muted);">No records match your search.</li>`;
+    return;
+  }
+  filtered.forEach(u => {
+    const li = document.createElement('li');
+    li.className = 'user-card';
+    li.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="user-name">${u.name}</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">${u.email}</div>
+        </div>
+        <div class="tag-group">
+          <span class="tag tag-role">${u.role}</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; justify-content:space-between;">
+        <span class="tag tag-dept">${u.dept}</span>
+        <span class="tag" style="background:#f1f5f9; color:#475569;">Status: ${u.status}</span>
+      </div>
+      <div class="card-actions">
+        <span style="font-size:0.75rem; color:var(--text-muted);">ID Reference: #${u.id}</span>
+        <button class="btn-sm" style="color:#dc2626;" onclick="deleteUser(${u.id})">Remove Profile</button>
+      </div>
+    `;
+    feed.appendChild(li);
+  });
+}
+
+function advanceTaskStatus(id) {
+  const task = tasks.find(t => t.id === id);
+  if(task) {
+    if(task.status === 'To Do') task.status = 'In Progress';
+    else if(task.status === 'In Progress') task.status = 'Completed';
+    else task.status = 'To Do';
+    saveAndRenderTasks();
+  }
+}
+
+function deleteUser(id) {
+  users = users.filter(u => u.id !== id);
+  saveAndRenderUsers();
+}
+
+function deleteMeeting(id) {
+  meetings = meetings.filter(m => m.id !== id);
+  saveAndRenderMeetings();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveAndRenderTasks();
+}
+
+function saveAndRenderUsers() {
+  localStorage.setItem('college_hub_users', JSON.stringify(users));
+  renderUsers();
+  updateMetrics();
+}
+
+function saveAndRenderMeetings() {
+  localStorage.setItem('college_hub_meetings', JSON.stringify(meetings));
+  renderMeetings();
+  updateMetrics();
+}
+
+function saveAndRenderTasks() {
+  localStorage.setItem('college_hub_tasks', JSON.stringify(tasks));
+  renderTasks();
+  updateMetrics();
+}
+
+function resetDirectory() {
+  localStorage.removeItem('college_hub_users');
+  location.reload();
+}
+
+function openMeetingModal() {
+  document.getElementById('meetingModal').style.opacity = '1';
+  document.getElementById('meetingModal').style.pointerEvents = 'auto';
+}
+
+function closeMeetingModal() {
+  document.getElementById('meetingModal').style.opacity = '0';
+  document.getElementById('meetingModal').style.pointerEvents = 'none';
+}
+
+function openTaskModal() {
+  document.getElementById('taskModal').style.opacity = '1';
+  document.getElementById('taskModal').style.pointerEvents = 'auto';
+}
+
+function closeTaskModal() {
+  document.getElementById('taskModal').style.opacity = '0';
+  document.getElementById('taskModal').style.pointerEvents = 'none';
+}
+
+function backToDashboard() {
+    alert('Redirecting securely to administrative dashboard...');
+    window.location.href = "/dashboard"; 
+}
+</script>
+</body>
+</html>

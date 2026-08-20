@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetHub | Reset Password</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b, #4f46e5);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1250px;
+            background: #ffffff;
+            border-radius: 25px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+        }
+
+        .left-panel {
+            background: linear-gradient(135deg, #1e1b4b, #4f46e5);
+            color: white;
+            padding: 60px 45px;
+        }
+
+        .brand h1 {
+            font-size: 42px;
+            font-weight: 700;
+        }
+
+        .brand span {
+            font-size: 15px;
+            opacity: .9;
+            color: #c7d2fe;
+        }
+
+        .hero-content {
+            margin-top: 55px;
+        }
+
+        .hero-content h2 {
+            font-size: 34px;
+            margin-bottom: 18px;
+        }
+
+        .hero-content p {
+            line-height: 1.8;
+            font-size: 16px;
+            color: #e0e7ff;
+        }
+
+        .feature-list {
+            margin-top: 45px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .feature i {
+            width: 55px;
+            height: 55px;
+            background: rgba(255,255,255,.15);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            color: #ffffff;
+        }
+
+        .feature h3 {
+            margin-bottom: 6px;
+            font-size: 18px;
+        }
+
+        .feature p {
+            opacity: .9;
+            font-size: 15px;
+            color: #e0e7ff;
+        }
+
+        .right-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px;
+            background: #f8fafc;
+        }
+
+        .reset-card {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .reset-card h2 {
+            font-size: 34px;
+            color: #1e1b4b;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .reset-card > p {
+            color: #64748b;
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 15px 50px 15px 50px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            transition: .3s;
+        }
+
+        .input-box input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 10px rgba(99, 102, 241, .2);
+        }
+
+        .input-box .fa-lock {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6366f1;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .toggle-password:hover {
+            color: #6366f1;
+        }
+
+        #strengthText {
+            display: block;
+            margin-top: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, .3);
+        }
+
+        .divider {
+            margin: 25px 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .divider::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .divider span {
+            background: #f8fafc;
+            padding: 0 15px;
+            position: relative;
+            color: #94a3b8;
+        }
+
+        .back-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 15px;
+            text-decoration: none;
+            border: 2px solid #6366f1;
+            border-radius: 12px;
+            color: #6366f1;
+            font-weight: 600;
+            transition: .3s;
+        }
+
+        .back-btn:hover {
+            background: #6366f1;
+            color: #fff;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .security-card {
+            margin-top: 35px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,.04);
+        }
+
+        .security-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .security-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .security-item i {
+            color: #6366f1;
+            font-size: 22px;
+            margin-top: 4px;
+        }
+
+        .security-item h3 {
+            color: #1e1b4b;
+            margin-bottom: 5px;
+            font-size: 17px;
+        }
+
+        .security-item p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        @media(max-width:900px) {
+            .container { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            .right-panel { padding: 35px; }
+        }
+
+        @media(max-width:500px) {
+            body { padding: 15px; }
+            .right-panel { padding: 25px; }
+            .reset-card h2 { font-size: 28px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+        <div class="brand">
+            <h1>MeetHub</h1>
+            <span>Professional Meeting & Task Manager</span>
+        </div>
+
+        <div class="hero-content">
+            <h2>Create New Password</h2>
+            <p>
+                Choose a strong password that you haven't used before.
+                Your new password will help keep your account secure.
+            </p>
+        </div>
+
+        <div class="feature-list">
+            <div class="feature">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                    <h3>Strong Security</h3>
+                    <p>Create a unique password for better protection.</p>
+                </div>
+            </div>
+
+            <div class="feature">
+                <i class="fa-solid fa-lock"></i>
+                <div>
+                    <h3>Password Safety</h3>
+                    <p>Use letters, numbers and symbols for stronger security.</p>
+                </div>
+            </div>
+
+            <div class="feature">
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                    <h3>Secure Account</h3>
+                    <p>Your MeetHub account remains protected at all times.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+        <div class="reset-card">
+            <h2>Reset Password</h2>
+            <p>Create your new password below.</p>
+
+            <!-- Flask Flash Notification Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form id="resetForm" action="{{ url_for('reset_password') }}" method="POST" onsubmit="return validatePasswords()">
+                <!-- New Password -->
+                <div class="input-group">
+                    <label>New Password</label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="password" id="newPassword" placeholder="Enter new password" required oninput="checkStrength()">
+                        <i class="fa-solid fa-eye toggle-password" id="toggleNewPassword" onclick="toggleVisibility('newPassword', 'toggleNewPassword')"></i>
+                    </div>
+                    <small id="strengthText"></small>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="input-group">
+                    <label>Confirm Password</label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="confirm_password" id="confirmPassword" placeholder="Confirm new password" required>
+                        <i class="fa-solid fa-eye toggle-password" id="toggleConfirmPassword" onclick="toggleVisibility('confirmPassword', 'toggleConfirmPassword')"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="reset-btn">
+                    Change Password
+                </button>
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+                <a href="{{ url_for('login') }}" class="back-btn">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Login
+                </a>
+            </form>
+
+            <!-- Security Information -->
+            <div class="security-card">
+                <div class="security-item">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>
+                        <h3>Secure Password</h3>
+                        <p>
+                            Choose a strong password to keep your MeetHub account protected.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="security-item">
+                    <i class="fa-solid fa-user-lock"></i>
+                    <div>
+                        <h3>Privacy Protected</h3>
+                        <p>
+                            Your new password remains private and secure.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleVisibility(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    function checkStrength() {
+        const password = document.getElementById('newPassword').value;
+        const text = document.getElementById('strengthText');
+        if (password.length === 0) {
+            text.innerText = '';
+        } else if (password.length < 6) {
+            text.innerText = 'Weak Password';
+            text.style.color = '#ef4444';
+        } else if (password.length < 10) {
+            text.innerText = 'Medium Strength';
+            text.style.color = '#f59e0b';
+        } else {
+            text.innerText = 'Strong Password';
+            text.style.color = '#10b981';
+        }
+    }
+
+    function validatePasswords() {
+        const p1 = document.getElementById('newPassword').value;
+        const p2 = document.getElementById('confirmPassword').value;
+        if (p1 !== p2) {
+            alert('Passwords do not match!');
+            return false;
+        }
+        return true;
+    }
+</script>
+
+</body>
+</html>

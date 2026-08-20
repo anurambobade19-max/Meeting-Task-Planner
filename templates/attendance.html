@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MeetHub - Team Attendance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: #e0e7ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #1e1b4b;
+      --text-muted: #64748b;
+
+      --sidebar-bg: #1e1b4b;
+      --sidebar-hover: #3730a3;
+      --sidebar-text: #c7d2fe;
+
+      --status-present: #059669;
+      --status-present-bg: #ecfdf5;
+      --status-remote: #2563eb;
+      --status-remote-bg: #eff6ff;
+      --status-late: #d97706;
+      --status-late-bg: #fffbeb;
+      --status-absent: #dc2626;
+      --status-absent-bg: #fef2f2;
+
+      --radius: 16px;
+      --shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.12);
+      --modal-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* SIDEBAR NAVIGATION */
+    .sidebar {
+      width: 260px;
+      height: 100vh;
+      background: var(--sidebar-bg);
+      padding: 20px 15px;
+      color: white;
+      position: fixed;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 25px;
+      padding-left: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      text-decoration: none;
+      color: var(--sidebar-text);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+      background: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .sidebar a i {
+      width: 20px;
+      text-align: center;
+    }
+
+    /* MAIN CONTENT WRAPPER */
+    .main-wrapper {
+      margin-left: 260px;
+      width: calc(100% - 260px);
+      padding: 25px 30px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* HERO HEADER BANNER */
+    .app-header {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: white;
+      padding: 24px 30px;
+      border-radius: var(--radius);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.3);
+      margin-bottom: 25px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      backdrop-filter: blur(5px);
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: #e0e7ff;
+    }
+
+    /* METRICS ROW */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 25px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metric-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .metric-pill {
+      font-size: 0.725rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+    }
+
+    /* WORKSPACE LAYOUT */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 25px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar { width: 70px; }
+      .sidebar h2, .sidebar a span { display: none; }
+      .main-wrapper { margin-left: 70px; width: calc(100% - 70px); }
+    }
+
+    @media (max-width: 980px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-main);
+    }
+
+    /* FORM STYLING */
+    .form-group {
+      margin-bottom: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      color: var(--text-main);
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    .btn {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+      width: 100%;
+      margin-top: 0.5rem;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .filter-bar {
+      margin-bottom: 1.25rem;
+    }
+
+    /* ATTENDANCE FEED */
+    .attendance-feed {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-height: 640px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .attendance-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+    }
+
+    .attendance-card:hover {
+      border-color: #c7d2fe;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.08);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .employee-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    .employee-dept {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tag-group {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-present { background: var(--status-present-bg); color: var(--status-present); border: 1px solid #a7f3d0; }
+    .tag-remote { background: var(--status-remote-bg); color: var(--status-remote); border: 1px solid #bfdbfe; }
+    .tag-late { background: var(--status-late-bg); color: var(--status-late); border: 1px solid #fde68a; }
+    .tag-absent { background: var(--status-absent-bg); color: var(--status-absent); border: 1px solid #fecaca; }
+
+    .card-details {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .card-notes {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      background: #f8fafc;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #f1f5f9;
+      line-height: 1.4;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      gap: 0.5rem;
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      transition: all 0.2s ease;
+    }
+
+    .btn-sm:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-delete {
+      color: var(--status-absent);
+    }
+
+    .btn-delete:hover {
+      background: var(--status-absent-bg);
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      border: 1px solid #6ee7b7;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 3rem 1rem;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: white;
+    }
+
+    /* MODAL STYLING */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 1000;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: var(--radius);
+      box-shadow: var(--modal-shadow);
+      padding: 1.75rem;
+      border: 1px solid var(--border);
+      transform: translateY(20px);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-header h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .close-btn:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      margin-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR MODULE -->
+  <aside class="sidebar">
+    <h2>Meeting Planner</h2>
+    <a href="{{ url_for('dashboard') }}"><i class="fa-solid fa-gauge"></i> <span>Dashboard</span></a>
+    <a href="{{ url_for('landing') }}"><i class="fa-solid fa-globe"></i> <span>Landing Page</span></a>
+    <a href="{{ url_for('login') }}"><i class="fa-solid fa-sign-in-alt"></i> <span>Login</span></a>
+    <a href="{{ url_for('signup') }}"><i class="fa-solid fa-user-plus"></i> <span>Signup</span></a>
+    <a href="{{ url_for('create_meeting') }}"><i class="fa-solid fa-calendar-plus"></i> <span>Create Meeting</span></a>
+    <a href="{{ url_for('edit_meeting') }}"><i class="fa-solid fa-edit"></i> <span>Edit Meeting</span></a>
+    <a href="{{ url_for('attendance', meeting_id=1) }}" class="active"><i class="fa-solid fa-users"></i> <span>Attendance</span></a>
+    <a href="{{ url_for('mom', meeting_id=1) }}"><i class="fa-solid fa-file-alt"></i> <span>Minutes of Meeting (MoM)</span></a>
+    <a href="{{ url_for('tasks') }}"><i class="fa-solid fa-tasks"></i> <span>Task Assign</span></a>
+    <a href="{{ url_for('previous_meetings') }}"><i class="fa-solid fa-history"></i> <span>Previous Meetings</span></a>
+    <a href="{{ url_for('profile') }}"><i class="fa-solid fa-user"></i> <span>User Profile</span></a>
+    <a href="{{ url_for('manage') }}"><i class="fa-solid fa-users-cog"></i> <span>Users & Dept Management</span></a>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="main-wrapper">
+    <div class="app-container">
+      
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-clipboard-user"></i></div>
+          <div>
+            <h1>MeetHub</h1>
+            <p>Team Attendance & Shift Tracker - {{ meeting.title if meeting else 'General Review' }}</p>
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="resetToSampleData()"><i class="fa-solid fa-rotate-right"></i> Reset Sample Data</button>
+      </header>
+
+      <!-- Flask Flash Notification Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert-success">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Metrics Row -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div>
+            <div class="metric-title">Total Records</div>
+            <div class="metric-value" id="metricTotal">0</div>
+          </div>
+          <span class="metric-pill">Logs</span>
+        </div>
+        <div class="metric-card">
+          <div>
+            <div class="metric-title">Present / Remote</div>
+            <div class="metric-value" id="metricPresent">0</div>
+          </div>
+          <span class="metric-pill" style="background: var(--status-present-bg); color: var(--status-present);">Active</span>
+        </div>
+        <div class="metric-card">
+          <div>
+            <div class="metric-title">Late Arrivals</div>
+            <div class="metric-value" id="metricLate">0</div>
+          </div>
+          <span class="metric-pill" style="background: var(--status-late-bg); color: var(--status-late);">Delayed</span>
+        </div>
+        <div class="metric-card">
+          <div>
+            <div class="metric-title">Absent / Leave</div>
+            <div class="metric-value" id="metricAbsent">0</div>
+          </div>
+          <span class="metric-pill" style="background: var(--status-absent-bg); color: var(--status-absent);">Off</span>
+        </div>
+      </section>
+
+      <!-- Workspace Grid -->
+      <main class="workspace-grid">
+        <!-- Attendance Form Panel -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title"><i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> Log Attendance Entry</h2>
+          </div>
+          <form id="createForm" action="{{ url_for('attendance', meeting_id=meeting.id if meeting else 1) }}" method="POST">
+            <div class="form-group">
+              <label for="employeeName">Employee Name</label>
+              <input type="text" id="employeeName" name="employee_name" placeholder="e.g., Sarah Jenkins" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="department">Department</label>
+                <select id="department" name="department">
+                  <option value="Engineering">Engineering</option>
+                  <option value="Computer Engineering">Computer Engineering</option>
+                  <option value="Design">Design</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Human Resources">Human Resources</option>
+                  <option value="Operations">Operations</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                  <option value="Present">Present (Office)</option>
+                  <option value="Remote">Remote (WFH)</option>
+                  <option value="Late">Late Arrival</option>
+                  <option value="Absent">Absent / Leave</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="date">Shift Date</label>
+              <input type="date" id="date" name="date" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="checkIn">Clock In</label>
+                <input type="time" id="checkIn" name="check_in" required />
+              </div>
+              <div class="form-group">
+                <label for="checkOut">Clock Out</label>
+                <input type="time" id="checkOut" name="check_out" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="notes">Notes / Reason (Optional)</label>
+              <textarea id="notes" name="notes" placeholder="e.g., Doctor appointment morning delay, WFH approved..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Log Attendance</button>
+          </form>
+        </section>
+
+        <!-- Feed Panel -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title"><i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Attendance Log Feed</h2>
+            <span id="feedCount" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">0 records</span>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="filterInput" placeholder="🔍 Search by employee name, department, or notes..." />
+          </div>
+
+          <ul id="attendanceFeed" class="attendance-feed">
+            <!-- Rendered dynamically -->
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Attendance Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-pen-to-square"></i> Edit / Correct Attendance</h3>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+
+      <form id="editForm">
+        <input type="hidden" id="editId" />
+
+        <div class="form-group">
+          <label for="editEmployeeName">Employee Name</label>
+          <input type="text" id="editEmployeeName" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editDepartment">Department</label>
+            <select id="editDepartment">
+              <option value="Engineering">Engineering</option>
+              <option value="Computer Engineering">Computer Engineering</option>
+              <option value="Design">Design</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Human Resources">Human Resources</option>
+              <option value="Operations">Operations</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editStatus">Status</label>
+            <select id="editStatus">
+              <option value="Present">Present (Office)</option>
+              <option value="Remote">Remote (WFH)</option>
+              <option value="Late">Late Arrival</option>
+              <option value="Absent">Absent / Leave</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editDate">Shift Date</label>
+          <input type="date" id="editDate" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editCheckIn">Clock In</label>
+            <input type="time" id="editCheckIn" required />
+          </div>
+          <div class="form-group">
+            <label for="editCheckOut">Clock Out</label>
+            <input type="time" id="editCheckOut" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editNotes">Notes / Reason</label>
+          <textarea id="editNotes"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Save Adjustments</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT CODE -->
+  <script>
+    const sampleAttendance = [
+      {
+        id: 201,
+        employeeName: "Elena Rostova",
+        department: "Engineering",
+        status: "Present",
+        date: new Date().toISOString().split('T')[0],
+        checkIn: "08:55",
+        checkOut: "17:00",
+        notes: "On time, completed full day sprint commitments."
+      },
+      {
+        id: 202,
+        employeeName: "Marcus Vance",
+        department: "Design",
+        status: "Remote",
+        date: new Date().toISOString().split('T')[0],
+        checkIn: "09:00",
+        checkOut: "17:30",
+        notes: "Working remotely due to scheduled home maintenance."
+      },
+      {
+        id: 203,
+        employeeName: "Aria Chen",
+        department: "Marketing",
+        status: "Late",
+        date: new Date().toISOString().split('T')[0],
+        checkIn: "09:45",
+        checkOut: "18:00",
+        notes: "Delayed due to traffic congestion."
+      },
+      {
+        id: 204,
+        employeeName: "David Miller",
+        department: "Human Resources",
+        status: "Absent",
+        date: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+        checkIn: "00:00",
+        checkOut: "00:00",
+        notes: "Approved medical leave."
+      }
+    ];
+
+    let logs = JSON.parse(localStorage.getItem('pulsesync_attendance')) || sampleAttendance;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const createForm = document.getElementById('createForm');
+      const editForm = document.getElementById('editForm');
+      const editModal = document.getElementById('editModal');
+      const filterInput = document.getElementById('filterInput');
+
+      // Default inputs
+      document.getElementById('date').valueAsDate = new Date();
+      document.getElementById('checkIn').value = "09:00";
+      document.getElementById('checkOut').value = "17:00";
+
+      render();
+
+      // Form Create Submission
+      createForm.addEventListener('submit', (e) => {
+        // Allow form submission if submitting directly via Flask POST action,
+        // or client-side storage handling when offline:
+        const item = {
+          id: Date.now(),
+          employeeName: document.getElementById('employeeName').value,
+          department: document.getElementById('department').value,
+          status: document.getElementById('status').value,
+          date: document.getElementById('date').value,
+          checkIn: document.getElementById('checkIn').value,
+          checkOut: document.getElementById('checkOut').value,
+          notes: document.getElementById('notes').value
+        };
+
+        logs.push(item);
+        saveAndRender();
+      });
+
+      // Form Edit Submission
+      editForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const id = parseInt(document.getElementById('editId').value, 10);
+        const index = logs.findIndex(l => l.id === id);
+
+        if (index !== -1) {
+          logs[index] = {
+            ...logs[index],
+            employeeName: document.getElementById('editEmployeeName').value,
+            department: document.getElementById('editDepartment').value,
+            status: document.getElementById('editStatus').value,
+            date: document.getElementById('editDate').value,
+            checkIn: document.getElementById('editCheckIn').value,
+            checkOut: document.getElementById('editCheckOut').value,
+            notes: document.getElementById('editNotes').value
+          };
+
+          saveAndRender();
+          closeModal();
+        }
+      });
+
+      // Search Filter
+      filterInput.addEventListener('input', () => {
+        render(filterInput.value.toLowerCase());
+      });
+
+      // Modal Triggers
+      window.openEditModal = function(id) {
+        const item = logs.find(l => l.id === id);
+        if (!item) return;
+
+        document.getElementById('editId').value = item.id;
+        document.getElementById('editEmployeeName').value = item.employeeName;
+        document.getElementById('editDepartment').value = item.department;
+        document.getElementById('editStatus').value = item.status;
+        document.getElementById('editDate').value = item.date;
+        document.getElementById('editCheckIn').value = item.checkIn;
+        document.getElementById('editCheckOut').value = item.checkOut;
+        document.getElementById('editNotes').value = item.notes || '';
+
+        editModal.classList.add('active');
+      };
+
+      window.closeModal = function() {
+        editModal.classList.remove('active');
+      };
+
+      editModal.addEventListener('click', (e) => {
+        if (e.target === editModal) closeModal();
+      });
+
+      window.resetToSampleData = function() {
+        logs = [...sampleAttendance];
+        saveAndRender();
+      };
+
+      window.deleteLog = function(id) {
+        logs = logs.filter(l => l.id !== id);
+        saveAndRender();
+      };
+    });
+
+    function saveAndRender() {
+      logs.sort((a, b) => new Date(b.date) - new Date(a.date));
+      localStorage.setItem('pulsesync_attendance', JSON.stringify(logs));
+      render(document.getElementById('filterInput').value.toLowerCase());
+    }
+
+    function calculateHours(checkIn, checkOut, status) {
+      if (status === 'Absent') return '0 hrs';
+      const [h1, m1] = checkIn.split(':').map(Number);
+      const [h2, m2] = checkOut.split(':').map(Number);
+      let diffMinutes = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (diffMinutes < 0) diffMinutes += 24 * 60;
+      const hours = (diffMinutes / 60).toFixed(1);
+      return `${hours} hrs`;
+    }
+
+    function render(filter = '') {
+      const feed = document.getElementById('attendanceFeed');
+      const feedCount = document.getElementById('feedCount');
+
+      // Update Metrics
+      document.getElementById('metricTotal').textContent = logs.length;
+      document.getElementById('metricPresent').textContent = logs.filter(l => l.status === 'Present' || l.status === 'Remote').length;
+      document.getElementById('metricLate').textContent = logs.filter(l => l.status === 'Late').length;
+      document.getElementById('metricAbsent').textContent = logs.filter(l => l.status === 'Absent').length;
+
+      feed.innerHTML = '';
+
+      const filtered = logs.filter(l => 
+        l.employeeName.toLowerCase().includes(filter) ||
+        l.department.toLowerCase().includes(filter) ||
+        l.notes.toLowerCase().includes(filter)
+      );
+
+      feedCount.textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `<li class="empty-state">${filter ? 'No matching attendance records found.' : 'No attendance logs entered yet.'}</li>`;
+        return;
+      }
+
+      filtered.forEach(l => {
+        const workingHours = calculateHours(l.checkIn, l.checkOut, l.status);
+        const li = document.createElement('li');
+        li.className = 'attendance-card';
+
+        li.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="employee-name">${escapeHTML(l.employeeName)}</div>
+              <div class="employee-dept">${escapeHTML(l.department)}</div>
+            </div>
+            <div class="tag-group">
+              <span class="tag tag-${l.status.toLowerCase()}">${l.status}</span>
+            </div>
+          </div>
+
+          <div class="card-details">
+            <span><i class="fa-regular fa-calendar"></i> ${formatDate(l.date)}</span>
+            <span><i class="fa-regular fa-clock"></i> ${l.status === 'Absent' ? 'N/A' : `${formatTime(l.checkIn)} - ${formatTime(l.checkOut)} (${workingHours})`}</span>
+          </div>
+
+          ${l.notes ? `<div class="card-notes"><strong>Notes:</strong> ${escapeHTML(l.notes)}</div>` : ''}
+
+          <div class="card-actions">
+            <button class="btn-sm btn-edit" onclick="openEditModal(${l.id})"><i class="fa-solid fa-pen-to-square"></i> Edit / Correct Entry</button>
+            <button class="btn-sm btn-delete" onclick="deleteLog(${l.id})"><i class="fa-solid fa-trash"></i> Delete</button>
+          </div>
+        `;
+
+        feed.appendChild(li);
+      });
+    }
+
+    function formatDate(dateStr) {
+      const opts = { month: 'short', day: 'numeric', year: 'numeric' };
+      return new Date(dateStr + 'T00:00:00').toLocaleDateString(undefined, opts);
+    }
+
+    function formatTime(timeStr) {
+      const [h, m] = timeStr.split(':');
+      const hour = parseInt(h, 10);
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      return `${hour % 12 || 12}:${m} ${ampm}`;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag] || tag));
+    }
+  </script>
+</body>
+</html>

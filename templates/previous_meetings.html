@@ -1,0 +1,553 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>MeetHub | Previous Meetings</title> 
+<!-- Font Awesome --> 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"> 
+<style> 
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+} 
+ 
+body { 
+    background-color: #f8fafc; 
+    color: #1e1b4b; 
+    min-height: 100vh; 
+    display: flex; 
+} 
+ 
+/* ================= SIDEBAR STYLING ================= */ 
+.sidebar { 
+    width: 260px; 
+    height: 100vh; 
+    background: #1e1b4b; 
+    padding: 20px 15px; 
+    color: white; 
+    position: fixed; 
+    overflow-y: auto; 
+    z-index: 100; 
+} 
+
+.sidebar h2 { 
+    margin-bottom: 25px; 
+    padding-left: 10px; 
+    font-size: 22px; 
+    font-weight: 700; 
+    color: #ffffff; 
+} 
+
+.sidebar a { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    padding: 12px 15px; 
+    text-decoration: none; 
+    color: #c7d2fe; 
+    border-radius: 8px; 
+    margin-bottom: 6px; 
+    font-size: 14px; 
+    font-weight: 500; 
+    transition: all 0.2s ease; 
+} 
+
+.sidebar a:hover, .sidebar a.active { 
+    background: #3730a3; 
+    color: #ffffff; 
+} 
+
+.sidebar a i { 
+    width: 20px; 
+    text-align: center; 
+} 
+
+/* ================= MAIN CONTENT WRAPPER ================= */ 
+.main-wrapper { 
+    margin-left: 260px; 
+    width: calc(100% - 260px); 
+    padding: 25px 30px; 
+} 
+ 
+.portal-wrapper { 
+    max-width: 1400px; 
+    margin: auto; 
+} 
+ 
+/* ================= TOP NAVBAR ================= */ 
+.top-navbar { 
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); 
+    color: #ffffff; 
+    padding: 20px 30px; 
+    border-radius: 12px; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    flex-wrap: wrap; 
+    gap: 15px; 
+    box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.3); 
+    margin-bottom: 25px; 
+} 
+ 
+.brand-container { 
+    display: flex; 
+    align-items: center; 
+    gap: 15px; 
+} 
+ 
+.brand-title h1 { 
+    font-size: 20px; 
+    font-weight: bold; 
+    letter-spacing: 0.5px; 
+} 
+ 
+.brand-title p { 
+    font-size: 12px; 
+    opacity: 0.85; 
+    color: #e0e7ff; 
+} 
+ 
+.nav-actions { 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+} 
+ 
+/* NAVBAR SEARCH BAR */ 
+.nav-search-box { 
+    position: relative; 
+    width: 280px; 
+} 
+ 
+.nav-search-box input { 
+    width: 100%; 
+    padding: 8px 14px 8px 36px; 
+    border: 1px solid rgba(255, 255, 255, 0.3); 
+    border-radius: 6px; 
+    font-size: 13px; 
+    outline: none; 
+    background: rgba(255, 255, 255, 0.15); 
+    color: #ffffff; 
+    transition: all 0.2s; 
+} 
+ 
+.nav-search-box input::placeholder { 
+    color: rgba(255, 255, 255, 0.75); 
+} 
+ 
+.nav-search-box input:focus { 
+    background: rgba(255, 255, 255, 0.25); 
+    border-color: rgba(255, 255, 255, 0.6); 
+} 
+ 
+.nav-search-box i { 
+    position: absolute; 
+    top: 50%; 
+    left: 12px; 
+    transform: translateY(-50%); 
+    color: rgba(255, 255, 255, 0.8); 
+    font-size: 13px; 
+} 
+ 
+.nav-btn { 
+    background: rgba(255, 255, 255, 0.15); 
+    color: #ffffff; 
+    border: 1px solid rgba(255, 255, 255, 0.2); 
+    padding: 8px 16px; 
+    border-radius: 6px; 
+    font-size: 13px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    text-decoration: none; 
+    transition: background 0.2s; 
+} 
+ 
+.nav-btn:hover { 
+    background: rgba(255, 255, 255, 0.25); 
+} 
+ 
+/* ================= STATS ROW ================= */ 
+.stats-container { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); 
+    gap: 20px; 
+    margin-bottom: 25px; 
+} 
+ 
+.stat-card { 
+    background: #ffffff; 
+    border-radius: 10px; 
+    padding: 20px; 
+    border: 1px solid #e2e8f0; 
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between; 
+} 
+ 
+.stat-header { 
+    font-size: 12px; 
+    color: #64748b; 
+    font-weight: 600; 
+    text-transform: uppercase; 
+    margin-bottom: 8px; 
+} 
+ 
+.stat-body { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+} 
+ 
+.stat-value { 
+    font-size: 24px; 
+    font-weight: bold; 
+    color: #1e1b4b; 
+} 
+ 
+.stat-badge { 
+    font-size: 11px; 
+    font-weight: bold; 
+    padding: 4px 10px; 
+    border-radius: 12px; 
+} 
+ 
+.stat-badge.purple { background: #e0e7ff; color: #4f46e5; } 
+.stat-badge.green { background: #d1fae5; color: #059669; } 
+ 
+/* ================= MAIN CONTENT CONTAINER ================= */ 
+.main-content { 
+    background: #ffffff; 
+    border-radius: 12px; 
+    padding: 30px; 
+    border: 1px solid #e2e8f0; 
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); 
+} 
+ 
+/* SECTION HEADER */ 
+.section-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    flex-wrap: wrap; 
+    gap: 15px; 
+    margin-bottom: 25px; 
+    padding-bottom: 15px; 
+    border-bottom: 1px solid #e2e8f0; 
+} 
+ 
+.section-title h2 { 
+    font-size: 18px; 
+    color: #1e1b4b; 
+    font-weight: bold; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+} 
+ 
+.section-title h2 i { 
+    color: #6366f1; 
+} 
+ 
+/* ================= MEETING GRID ================= */ 
+.meeting-container { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); 
+    gap: 20px; 
+} 
+ 
+/* ================= MEETING CARDS ================= */ 
+.meeting-card { 
+    background: #ffffff; 
+    border-radius: 10px; 
+    padding: 20px; 
+    border: 1px solid #e2e8f0; 
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02); 
+    transition: transform 0.2s ease, box-shadow 0.2s ease; 
+    position: relative; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between; 
+} 
+ 
+.meeting-card:hover { 
+    transform: translateY(-3px); 
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.12); 
+    border-color: #818cf8; 
+} 
+ 
+.card-top { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: flex-start; 
+    margin-bottom: 10px; 
+} 
+ 
+.meeting-card h3 { 
+    font-size: 16px; 
+    color: #1e1b4b; 
+    font-weight: bold; 
+} 
+ 
+/* STATUS BADGE */ 
+.status { 
+    display: inline-block; 
+    padding: 3px 10px; 
+    border-radius: 4px; 
+    font-size: 11px; 
+    font-weight: bold; 
+    text-transform: uppercase; 
+} 
+ 
+.status.completed { 
+    background: #d1fae5; 
+    color: #047857; 
+    border: 1px solid #a7f3d0; 
+} 
+
+.status.upcoming { 
+    background: #e0e7ff; 
+    color: #4338ca; 
+    border: 1px solid #c7d2fe; 
+} 
+
+.status.rescheduled { 
+    background: #fef3c7; 
+    color: #b45309; 
+    border: 1px solid #fde68a; 
+} 
+ 
+.meeting-card p { 
+    color: #64748b; 
+    line-height: 19px; 
+    font-size: 13px; 
+    margin-bottom: 15px; 
+} 
+ 
+/* DATE & TIME DETAILS */ 
+.details { 
+    display: flex; 
+    align-items: center; 
+    gap: 15px; 
+    margin-bottom: 15px; 
+    font-size: 12px; 
+    color: #475569; 
+    font-weight: 600; 
+} 
+ 
+.details span { 
+    display: flex; 
+    align-items: center; 
+    gap: 5px; 
+} 
+ 
+.details i { 
+    color: #6366f1; 
+} 
+ 
+/* PARTICIPANTS */ 
+.participants { 
+    border-top: 1px solid #f1f5f9; 
+    padding-top: 12px; 
+    display: flex; 
+    align-items: center; 
+    gap: 6px; 
+    color: #64748b; 
+    font-size: 12px; 
+    font-weight: 500; 
+} 
+ 
+.participants i { 
+    color: #6366f1; 
+} 
+ 
+/* ================= FOOTER ================= */ 
+footer { 
+    margin-top: 30px; 
+    padding-top: 20px; 
+    border-top: 1px solid #e2e8f0; 
+    text-align: center; 
+    color: #64748b; 
+    font-size: 12px; 
+} 
+ 
+@media (max-width: 1024px) { 
+    .sidebar { 
+        width: 70px; 
+    } 
+    .sidebar h2, .sidebar a span { 
+        display: none; 
+    } 
+    .main-wrapper { 
+        margin-left: 70px; 
+        width: calc(100% - 70px); 
+    } 
+} 
+
+@media (max-width: 768px) { 
+    .top-navbar { 
+        padding: 15px; 
+    } 
+    .nav-actions { 
+        width: 100%; 
+        flex-direction: column; 
+        align-items: stretch; 
+    } 
+    .nav-search-box { 
+        width: 100%; 
+    } 
+    .nav-btn { 
+        text-align: center; 
+    } 
+    .main-content { 
+        padding: 15px; 
+    } 
+} 
+</style> 
+</head> 
+<body> 
+
+<!-- SIDEBAR MODULES -->
+<div class="sidebar">
+    <h2>Meeting Planner</h2>
+    <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> <span>Dashboard</span></a>
+    <a href="{{ url_for('landing') }}"><i class="fas fa-globe"></i> <span>Landing Page</span></a>
+    <a href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt"></i> <span>Login</span></a>
+    <a href="{{ url_for('signup') }}"><i class="fas fa-user-plus"></i> <span>Signup</span></a>
+    <a href="{{ url_for('create_meeting') }}"><i class="fas fa-calendar-plus"></i> <span>Create Meeting</span></a>
+    <a href="{{ url_for('edit_meeting') }}"><i class="fas fa-edit"></i> <span>Edit Meeting</span></a>
+    <a href="{{ url_for('attendance', meeting_id=1) }}"><i class="fas fa-users"></i> <span>Attendance</span></a>
+    <a href="{{ url_for('mom', meeting_id=1) }}"><i class="fas fa-file-alt"></i> <span>Minutes of Meeting (MoM)</span></a>
+    <a href="{{ url_for('tasks') }}"><i class="fas fa-tasks"></i> <span>Task Assign</span></a>
+    <a href="{{ url_for('previous_meetings') }}" class="active"><i class="fas fa-history"></i> <span>Previous Meetings</span></a>
+    <a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> <span>User Profile</span></a>
+    <a href="{{ url_for('manage') }}"><i class="fas fa-users-cog"></i> <span>Users & Dept Management</span></a>
+</div>
+
+<!-- MAIN WRAPPER CONTAINER -->
+<div class="main-wrapper">
+    <div class="portal-wrapper"> 
+        <!-- ================= TOP NAVBAR ================= --> 
+        <div class="top-navbar"> 
+            <div class="brand-container"> 
+                <div class="brand-title"> 
+                    <h1>MeetHub</h1> 
+                    <p>Past Meetings, Summaries & Discussion Records</p> 
+                </div> 
+            </div> 
+            <div class="nav-actions"> 
+                <div class="nav-search-box"> 
+                    <i class="fa-solid fa-magnifying-glass"></i> 
+                    <input type="text" id="searchInput" placeholder="Search previous meetings..."> 
+                </div> 
+                <a href="{{ url_for('dashboard') }}" class="nav-btn">Back to Dashboard</a> 
+            </div> 
+        </div> 
+     
+        <!-- ================= STATS OVERVIEW ================= --> 
+        <div class="stats-container"> 
+            <div class="stat-card"> 
+                <span class="stat-header">Leadership & HODs</span> 
+                <div class="stat-body"> 
+                    <span class="stat-value">9</span> 
+                    <span class="stat-badge purple">Directory</span> 
+                </div> 
+            </div> 
+            <div class="stat-card"> 
+                <span class="stat-header">Total Completed</span> 
+                <div class="stat-body"> 
+                    <span class="stat-value">{{ meetings|length if meetings else 0 }}</span> 
+                    <span class="stat-badge green">Archived</span> 
+                </div> 
+            </div> 
+            <div class="stat-card"> 
+                <span class="stat-header">Active Work Items</span> 
+                <div class="stat-body"> 
+                    <span class="stat-value">4</span> 
+                    <span class="stat-badge purple">Tracked</span> 
+                </div> 
+            </div> 
+            <div class="stat-card"> 
+                <span class="stat-header">Resolved Tasks</span> 
+                <div class="stat-body"> 
+                    <span class="stat-value">1</span> 
+                    <span class="stat-badge green">Completed</span> 
+                </div> 
+            </div> 
+        </div> 
+     
+        <!-- ================= MAIN CONTENT CONTAINER ================= --> 
+        <div class="main-content"> 
+            <!-- SECTION HEADER --> 
+            <div class="section-header"> 
+                <div class="section-title"> 
+                    <h2><i class="fa-solid fa-clock-rotate-left"></i> Previous Institutional Meetings</h2> 
+                </div> 
+            </div> 
+     
+            <!-- ================= MEETING GRID ================= --> 
+            <div class="meeting-container"> 
+                {% for meeting in meetings %}
+                <div class="meeting-card"> 
+                    <div> 
+                        <div class="card-top"> 
+                            <h3>{{ meeting.title }}</h3> 
+                            <span class="status {% if meeting.status == 'Completed' %}completed{% elif meeting.status == 'Upcoming' %}upcoming{% else %}rescheduled{% endif %}">
+                                {{ meeting.status or 'Completed' }}
+                            </span> 
+                        </div> 
+                        <p>Venue / Location: {{ meeting.location or 'Main Conference Hall' }}</p> 
+                        <div class="details"> 
+                            <span>
+                                <i class="fa-solid fa-calendar-days"></i> 
+                                {{ meeting.schedule_datetime.strftime('%d %B %Y') if meeting.schedule_datetime else '--' }}
+                            </span> 
+                            <span>
+                                <i class="fa-solid fa-clock"></i> 
+                                {{ meeting.schedule_datetime.strftime('%I:%M %p') if meeting.schedule_datetime else '--' }}
+                            </span> 
+                        </div> 
+                    </div> 
+                    <div class="participants"> 
+                        <i class="fa-solid fa-users"></i> 
+                        Department: {{ meeting.department.name if meeting.department else 'General' }}
+                    </div> 
+                </div> 
+                {% else %}
+                <div style="grid-column: 1 / -1; text-align: center; color: #64748b; padding: 40px; border: 2px dashed #e2e8f0; border-radius: 10px;">
+                    No previous meetings found in the database.
+                </div>
+                {% endfor %}
+            </div> 
+        </div> 
+     
+        <!-- ================= FOOTER ================= --> 
+        <footer> 
+            &copy; 2026 Campus Hub Portal | Engineering and Research Management System 
+        </footer> 
+    </div> 
+</div>
+
+<script> 
+const searchInput = document.getElementById("searchInput"); 
+if (searchInput) {
+    searchInput.addEventListener("keyup", function () { 
+        const searchValue = this.value.toLowerCase(); 
+        const cards = document.querySelectorAll(".meeting-card"); 
+        cards.forEach(card => { 
+            const text = card.innerText.toLowerCase(); 
+            if (text.includes(searchValue)) { 
+                card.style.display = "flex"; 
+            } else { 
+                card.style.display = "none"; 
+            } 
+        }); 
+    }); 
+}
+</script> 
+ 
+</body> 
+</html>

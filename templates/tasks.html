@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeetHub - Task Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: #e0e7ff;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #1e1b4b;
+      --text-muted: #64748b;
+      
+      --sidebar-bg: #1e1b4b;
+      --sidebar-hover: #3730a3;
+      --sidebar-text: #c7d2fe;
+
+      --metric-blue: linear-gradient(135deg, #6366f1, #4f46e5);
+      --metric-amber: linear-gradient(135deg, #f59e0b, #d97706);
+      --metric-red: linear-gradient(135deg, #ef4444, #dc2626);
+      --metric-green: linear-gradient(135deg, #10b981, #059669);
+
+      --radius: 12px;
+      --shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 260px;
+      background-color: var(--sidebar-bg);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+      z-index: 100;
+      padding: 20px 15px;
+    }
+
+    .sidebar-title {
+      font-size: 22px;
+      font-weight: 700;
+      padding-left: 10px;
+      color: #ffffff;
+      margin-bottom: 25px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      margin: 0;
+    }
+
+    .nav-links li {
+      width: 100%;
+    }
+
+    .nav-links li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links li a:hover,
+    .nav-links li a.active {
+      background-color: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-links li a i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Main Content Layout Container Adjustment */
+    .main-content {
+      margin-left: 260px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: var(--sidebar-bg);
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-left h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-left h1 i {
+      color: var(--primary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .header-right input {
+      width: 140px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 10px;
+      outline: none;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .header-right input::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+
+    /* Dashboard Metrics */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding: 25px 30px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .box {
+      color: white;
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease;
+    }
+
+    .box:hover {
+      transform: translateY(-5px);
+    }
+
+    .blue   { background: var(--metric-blue); }
+    .orange { background: var(--metric-amber); }
+    .teal   { background: var(--metric-red); }
+    .green  { background: var(--metric-green); }
+
+    .box h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.9;
+    }
+
+    .box h2 {
+      margin-top: 8px;
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    /* Main Wrapper */
+    .wrap {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 25px;
+      padding: 0 30px 30px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 i {
+      color: var(--primary);
+    }
+
+    /* Form Styling */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin: 12px 0 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      font-size: 14px;
+      outline: none;
+      background: #ffffff;
+      color: var(--text-main);
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 18px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    button[type="submit"]:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Table & Search */
+    #search {
+      margin-bottom: 15px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--text-main);
+      color: #ffffff;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 70px;
+      }
+      .sidebar .sidebar-title, .sidebar .nav-links span {
+        display: none;
+      }
+      .main-content {
+        margin-left: 70px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .wrap {
+        grid-template-columns: 1fr;
+      }
+      .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Component -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Meeting Planner</div>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('dashboard') }}"><i class="fa-solid fa-gauge"></i> <span>Dashboard</span></a></li>
+      <li><a href="{{ url_for('landing') }}"><i class="fa-solid fa-globe"></i> <span>Landing Page</span></a></li>
+      <li><a href="{{ url_for('login') }}"><i class="fa-solid fa-sign-in-alt"></i> <span>Login</span></a></li>
+      <li><a href="{{ url_for('signup') }}"><i class="fa-solid fa-user-plus"></i> <span>Signup</span></a></li>
+      <li><a href="{{ url_for('create_meeting') }}"><i class="fa-solid fa-calendar-plus"></i> <span>Create Meeting</span></a></li>
+      <li><a href="{{ url_for('edit_meeting') }}"><i class="fa-solid fa-edit"></i> <span>Edit Meeting</span></a></li>
+      <li><a href="{{ url_for('attendance', meeting_id=1) }}"><i class="fa-solid fa-users"></i> <span>Attendance</span></a></li>
+      <li><a href="{{ url_for('mom', meeting_id=1) }}"><i class="fa-solid fa-file-alt"></i> <span>Minutes of Meeting (MoM)</span></a></li>
+      <li><a href="{{ url_for('tasks') }}" class="active"><i class="fa-solid fa-tasks"></i> <span>Task Assign</span></a></li>
+      <li><a href="{{ url_for('previous_meetings') }}"><i class="fa-solid fa-history"></i> <span>Previous Meetings</span></a></li>
+      <li><a href="{{ url_for('profile') }}"><i class="fa-solid fa-user"></i> <span>User Profile</span></a></li>
+      <li><a href="{{ url_for('manage') }}"><i class="fa-solid fa-users-cog"></i> <span>Users & Dept Management</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="main-content">
+    <header>
+        <div class="header-left">
+            <h1><i class="fa-solid fa-list-check"></i> Task Management System</h1>
+        </div>
+        <div class="header-right">
+            <label style="color:white; margin:0;">Date:</label>
+            <input type="date" id="meetingDate" readonly>
+            <label style="color:white; margin:0;">Time:</label>
+            <input type="time" id="meetingTime" readonly>
+        </div>
+    </header>
+
+    <!-- Metrics Computed from Database -->
+    <div class="dashboard">
+        <div class="box blue">
+            <h3>Total Tasks</h3>
+            <h2>{{ tasks|length if tasks else 0 }}</h2>
+        </div>
+        <div class="box orange">
+            <h3>Pending</h3>
+            <h2>{{ tasks|selectattr('status', 'equalto', 'Pending')|list|length if tasks else 0 }}</h2>
+        </div>
+        <div class="box teal">
+            <h3>In Progress</h3>
+            <h2>{{ tasks|selectattr('status', 'equalto', 'In progress')|list|length + tasks|selectattr('status', 'equalto', 'In Progress')|list|length if tasks else 0 }}</h2>
+        </div>
+        <div class="box green">
+            <h3>Completed</h3>
+            <h2>{{ tasks|selectattr('status', 'equalto', 'Completed')|list|length if tasks else 0 }}</h2>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <!-- Left Column: Create Task Form (Connected to Flask) -->
+        <div class="card">
+            <h2><i class="fa-solid fa-plus-circle"></i> Create Task</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert-success">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form id="taskForm" action="{{ url_for('tasks') }}" method="POST">
+                <label>Task Title</label>
+                <input name="title" id="title" placeholder="e.g. Update Syllabus Document" required>
+
+                <label>Description</label>
+                <textarea name="description" id="desc" placeholder="Task details and instructions..." required></textarea>
+
+                <label>Assigned To</label>
+                <select name="assigned_to" id="emp" required>
+                    <option value="">-- Select Team Member --</option>
+                    {% for employee in employees %}
+                        <option value="{{ employee.id }}">{{ employee.full_name }} ({{ employee.role }})</option>
+                    {% endfor %}
+                </select>
+
+                <label>Department</label>
+                <select name="department_id" id="dept" required>
+                    <option value="">-- Select Department --</option>
+                    {% for department in departments %}
+                        <option value="{{ department.id }}">{{ department.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Due Date</label>
+                <input type="date" name="due_date" id="date" required>
+
+                <label>Priority</label>
+                <select name="priority" id="priority">
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+
+                <label>Status</label>
+                <select name="status" id="status">
+                    <option value="Pending" selected>Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+                <button type="submit">+ Create Task</button>
+            </form>
+        </div>
+
+        <!-- Right Column: Task List Table (Populated via SQLite Database) -->
+        <div class="card">
+            <h2><i class="fa-solid fa-tasks"></i> My Tasks</h2>
+            <input id="search" placeholder="Search Tasks by title, member or department...">
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Employee</th>
+                            <th>Dept</th>
+                            <th>Date</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="list">
+                        {% for task in tasks %}
+                        <tr>
+                            <td><strong>{{ task.title }}</strong></td>
+                            <td>{{ task.assigned_to.full_name if task.assigned_to else 'Unassigned' }}</td>
+                            <td>{{ task.department.name if task.department else 'N/A' }}</td>
+                            <td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '--' }}</td>
+                            <td>{{ task.priority }}</td>
+                            <td>{{ task.status }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #64748b; padding: 25px;">
+                                No tasks assigned yet in SQLite database.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+
+<script>
+const searchInput = document.getElementById('search');
+const taskTableList = document.getElementById('list');
+
+// Real-time table search filtering
+if (searchInput && taskTableList) {
+    searchInput.addEventListener('keyup', () => {
+        const query = searchInput.value.toLowerCase();
+        Array.from(taskTableList.rows).forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+        });
+    });
+}
+
+// Auto Date & Time in Header
+window.onload = function() {
+    const today = new Date();
+    document.getElementById('meetingDate').value = today.toISOString().split('T')[0];
+    document.getElementById('meetingTime').value = today.toTimeString().slice(0, 5);
+};
+</script>
+
+</body>
+</html>

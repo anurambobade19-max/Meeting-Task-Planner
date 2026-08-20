@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeetHub - User Profile</title>
+  
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  
+  <!-- PDF Generation Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: #e0e7ff;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #1e1b4b;
+      --text-muted: #64748b;
+      
+      --sidebar-bg: #1e1b4b;
+      --sidebar-hover: #3730a3;
+      --sidebar-text: #c7d2fe;
+
+      --radius: 16px;
+      --shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* SIDEBAR NAVIGATION MODULE */
+    .sidebar {
+      width: 260px;
+      height: 100vh;
+      background: var(--sidebar-bg);
+      padding: 20px 15px;
+      color: white;
+      position: fixed;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 25px;
+      padding-left: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      text-decoration: none;
+      color: var(--sidebar-text);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+      background: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .sidebar a i {
+      width: 20px;
+      text-align: center;
+    }
+
+    /* MAIN CONTENT WRAPPER */
+    .main-wrapper {
+      margin-left: 260px;
+      width: calc(100% - 260px);
+      padding: 25px 30px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* HERO HEADER BANNER */
+    .header {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: white;
+      padding: 24px 30px;
+      border-radius: var(--radius);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.3);
+      margin-bottom: 25px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin-top: 4px;
+      color: #e0e7ff;
+      font-size: 14px;
+    }
+
+    #editBtn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(5px);
+    }
+
+    #editBtn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* PROFILE SECTION LAYOUT */
+    .profile-section {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 25px;
+      align-items: start;
+    }
+
+    .profile-card, .info-card, .about-card, .progress-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 30px;
+    }
+
+    .profile-card {
+      text-align: center;
+    }
+
+    .profile-image {
+      position: relative;
+      display: inline-block;
+    }
+
+    .profile-image img {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 5px solid var(--primary-soft);
+      object-fit: cover;
+    }
+
+    .profile-image label {
+      position: absolute;
+      bottom: 5px;
+      right: 5px;
+      width: 38px;
+      height: 38px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+    }
+
+    .profile-card h2 {
+      margin-top: 18px;
+      font-size: 22px;
+      color: var(--text-main);
+    }
+
+    .role {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 20px;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .department {
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .status {
+      margin-top: 18px;
+      background: #d1fae5;
+      color: #065f46;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* PERSONAL INFORMATION CARD */
+    .info-card h2, .about-card h2, .progress-card h2 {
+      margin-bottom: 20px;
+      color: var(--text-main);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-card h2 i, .about-card h2 i, .progress-card h2 i {
+      color: var(--primary);
+    }
+
+    .info {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .info:last-child {
+      border: none;
+    }
+
+    .info:hover {
+      background: #f1f5f9;
+      padding-left: 10px;
+      padding-right: 10px;
+      border-radius: 8px;
+    }
+
+    .info label {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .info span {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* ABOUT ME & PROGRESS SECTION */
+    .bottom-section {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 25px;
+      margin-top: 25px;
+    }
+
+    .about-card p {
+      line-height: 1.7;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      background: var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #4f46e5);
+      border-radius: 20px;
+      transition: width 0.8s ease;
+    }
+
+    #progressPercent {
+      font-size: 26px;
+      color: var(--primary-hover);
+      font-weight: 800;
+    }
+
+    #progressStatus {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* BUTTONS SECTION */
+    .button-section {
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .password-btn, .pdf-btn, .logout-btn {
+      padding: 12px 22px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .password-btn {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid #c7d2fe;
+    }
+
+    .password-btn:hover {
+      background: #c7d2fe;
+      transform: translateY(-2px);
+    }
+
+    .pdf-btn {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    }
+
+    .pdf-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+    }
+
+    .logout-btn {
+      background: #ef4444;
+      color: white;
+    }
+
+    .logout-btn:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+    }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal-content {
+      width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-content h2 {
+      margin-bottom: 20px;
+      color: var(--text-main);
+      font-size: 20px;
+    }
+
+    .modal-content label {
+      display: block;
+      margin: 12px 0 4px;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .modal-content input, .modal-content select, .modal-content textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .modal-content input:focus, .modal-content select:focus, .modal-content textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    #saveBtn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #closeBtn {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #saveBtn:hover { background: var(--primary-hover); }
+    #closeBtn:hover { background: #e2e8f0; }
+
+    @media(max-width: 1024px) {
+      .sidebar { width: 70px; }
+      .sidebar h2, .sidebar a span { display: none; }
+      .main-wrapper { margin-left: 70px; width: calc(100% - 70px); }
+    }
+
+    @media(max-width: 850px) {
+      .profile-section, .bottom-section { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SIDEBAR MODULE -->
+  <aside class="sidebar">
+    <h2>Meeting Planner</h2>
+    <a href="{{ url_for('dashboard') }}"><i class="fa-solid fa-gauge"></i> <span>Dashboard</span></a>
+    <a href="{{ url_for('landing') }}"><i class="fa-solid fa-globe"></i> <span>Landing Page</span></a>
+    <a href="{{ url_for('login') }}"><i class="fa-solid fa-sign-in-alt"></i> <span>Login</span></a>
+    <a href="{{ url_for('signup') }}"><i class="fa-solid fa-user-plus"></i> <span>Signup</span></a>
+    <a href="{{ url_for('create_meeting') }}"><i class="fa-solid fa-calendar-plus"></i> <span>Create Meeting</span></a>
+    <a href="{{ url_for('edit_meeting') }}"><i class="fa-solid fa-edit"></i> <span>Edit Meeting</span></a>
+    <a href="{{ url_for('attendance', meeting_id=1) }}"><i class="fa-solid fa-users"></i> <span>Attendance</span></a>
+    <a href="{{ url_for('mom', meeting_id=1) }}"><i class="fa-solid fa-file-alt"></i> <span>Minutes of Meeting (MoM)</span></a>
+    <a href="{{ url_for('tasks') }}"><i class="fa-solid fa-tasks"></i> <span>Task Assign</span></a>
+    <a href="{{ url_for('previous_meetings') }}"><i class="fa-solid fa-history"></i> <span>Previous Meetings</span></a>
+    <a href="{{ url_for('profile') }}" class="active"><i class="fa-solid fa-user"></i> <span>User Profile</span></a>
+    <a href="{{ url_for('manage') }}"><i class="fa-solid fa-users-cog"></i> <span>Users & Dept Management</span></a>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="main-wrapper">
+    <div class="container">
+      
+      <!-- HEADER -->
+      <div class="header">
+        <div>
+          <h1>My Profile</h1>
+          <p>Manage your personal information</p>
+        </div>
+        <button id="editBtn">
+          <i class="fa-solid fa-pen"></i> Edit Profile
+        </button>
+      </div>
+
+      <!-- PROFILE SECTION -->
+      <div class="profile-section">
+        
+        <!-- LEFT CARD -->
+        <div class="profile-card">
+          <div class="profile-image">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" id="profileImage" alt="Profile Image">
+            <label for="upload">
+              <i class="fa-solid fa-camera"></i>
+            </label>
+            <input type="file" id="upload" hidden>
+          </div>
+          <h2 id="userName">{{ current_user.full_name if current_user.is_authenticated else 'Samruddhi Kumbhar' }}</h2>
+          <span class="role" id="userRole">{{ current_user.role if current_user.is_authenticated else 'HOD' }}</span>
+          <p class="department" id="userDepartment">
+            {{ current_user.department.name if current_user.is_authenticated and current_user.department else 'Computer Engineering Department' }}
+          </p>
+          <div class="status">
+            <i class="fa-solid fa-circle" style="font-size: 8px;"></i> Active Account
+          </div>
+        </div>
+
+        <!-- RIGHT CARD -->
+        <div class="info-card">
+          <h2><i class="fa-solid fa-user"></i> Personal Information</h2>
+          <div class="info">
+            <label>Full Name</label>
+            <span id="fullName">{{ current_user.full_name if current_user.is_authenticated else 'Samruddhi Kumbhar' }}</span>
+          </div>
+          <div class="info">
+            <label>Email</label>
+            <span id="email">{{ current_user.email if current_user.is_authenticated else 'samruddhi@meethub.com' }}</span>
+          </div>
+          <div class="info">
+            <label>Mobile</label>
+            <span id="mobile">+91 98765 43210</span>
+          </div>
+          <div class="info">
+            <label>Date of Birth</label>
+            <span id="dob">15 August 1995</span>
+          </div>
+          <div class="info">
+            <label>Gender</label>
+            <span id="gender">Female</span>
+          </div>
+          <div class="info">
+            <label>Department</label>
+            <span id="dept">{{ current_user.department.name if current_user.is_authenticated and current_user.department else 'Computer Engineering' }}</span>
+          </div>
+          <div class="info">
+            <label>Role</label>
+            <span id="roleText">{{ current_user.role if current_user.is_authenticated else 'HOD' }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ABOUT & PROGRESS SECTION -->
+      <div class="bottom-section">
+        
+        <!-- About Me Card -->
+        <div class="about-card">
+          <h2><i class="fa-solid fa-address-card"></i> About Me</h2>
+          <p id="aboutText">
+            Passionate and organized professional with excellent communication, planning and leadership skills. I enjoy managing meetings, coordinating tasks and improving team productivity.
+          </p>
+        </div>
+
+        <!-- Profile Completion Card -->
+        <div class="progress-card">
+          <h2><i class="fa-solid fa-chart-line"></i> Profile Completion</h2>
+          <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <h3 id="progressPercent">0%</h3>
+          <p id="progressStatus">0 of 7 fields completed</p>
+        </div>
+
+      </div>
+
+      <!-- ACTION BUTTONS SECTION -->
+      <div class="button-section">
+        
+        <button class="pdf-btn" id="downloadPDF">
+          <i class="fa-solid fa-file-pdf"></i> Download PDF
+        </button>
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h2>Edit Profile</h2>
+      
+      <label>Full Name</label>
+      <input type="text" id="editName">
+      
+      <label>Email</label>
+      <input type="email" id="editEmail">
+      
+      <label>Mobile</label>
+      <input type="text" id="editMobile">
+      
+      <label>Date of Birth</label>
+      <input type="text" id="editDob">
+      
+      <label>Gender</label>
+      <select id="editGender">
+        <option value="Female">Female</option>
+        <option value="Male">Male</option>
+      </select>
+      
+      <label>Department</label>
+      <input type="text" id="editDept">
+      
+      <label>Role</label>
+      <select id="editRole">
+        <option value="HOD">HOD</option>
+        <option value="Principal">Principal</option>
+        <option value="Faculty">Faculty</option>
+      </select>
+      
+      <label>About Me</label>
+      <textarea id="editAbout" rows="4"></textarea>
+      
+      <div class="modal-buttons">
+        <button id="saveBtn">Save</button>
+        <button id="closeBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT CODE -->
+  <script>
+    const editBtn = document.getElementById("editBtn");
+    const modal = document.getElementById("modal");
+    const closeBtn = document.getElementById("closeBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const upload = document.getElementById("upload");
+    const profileImage = document.getElementById("profileImage");
+
+    // Open Modal and Populate Form
+    editBtn.onclick = () => {
+      document.getElementById("editName").value = document.getElementById("fullName").innerText.trim();
+      document.getElementById("editEmail").value = document.getElementById("email").innerText.trim();
+      document.getElementById("editMobile").value = document.getElementById("mobile").innerText.trim();
+      document.getElementById("editDob").value = document.getElementById("dob").innerText.trim();
+      document.getElementById("editGender").value = document.getElementById("gender").innerText.trim();
+      document.getElementById("editDept").value = document.getElementById("dept").innerText.trim();
+      document.getElementById("editRole").value = document.getElementById("roleText").innerText.trim();
+      document.getElementById("editAbout").value = document.getElementById("aboutText").innerText.trim();
+
+      modal.style.display = "flex";
+      document.body.style.overflow = "hidden";
+    };
+
+    // Close Modal
+    closeBtn.onclick = () => {
+      modal.style.display = "none";
+      document.body.style.overflow = "auto";
+    };
+
+    window.onclick = function(e) {
+      if (e.target === modal) {
+        modal.style.display = "none";
+        document.body.style.overflow = "auto";
+      }
+    };
+
+    // Save Updated Profile Details
+    saveBtn.onclick = () => {
+      const name = document.getElementById("editName").value.trim();
+      const email = document.getElementById("editEmail").value.trim();
+      const mobile = document.getElementById("editMobile").value.trim();
+      const dob = document.getElementById("editDob").value.trim();
+      const gender = document.getElementById("editGender").value;
+      let dept = document.getElementById("editDept").value.trim();
+      const role = document.getElementById("editRole").value;
+      const about = document.getElementById("editAbout").value.trim();
+
+      document.getElementById("fullName").textContent = name;
+      document.getElementById("email").textContent = email;
+      document.getElementById("mobile").textContent = mobile;
+      document.getElementById("dob").textContent = dob;
+      document.getElementById("gender").textContent = gender;
+      document.getElementById("dept").textContent = dept;
+      document.getElementById("roleText").textContent = role;
+
+      document.getElementById("userName").textContent = name;
+      document.getElementById("userRole").textContent = role;
+      
+      let deptFormatted = dept;
+      if (!deptFormatted.toLowerCase().includes("department")) {
+        deptFormatted += " Department";
+      }
+      document.getElementById("userDepartment").textContent = deptFormatted;
+      document.getElementById("aboutText").textContent = about;
+
+      updateProgress();
+      modal.style.display = "none";
+      document.body.style.overflow = "auto";
+      alert("Profile Updated Successfully");
+    };
+
+    // Profile Avatar Upload
+    upload.onchange = function() {
+      const file = this.files[0];
+      if (file) {
+        profileImage.src = URL.createObjectURL(file);
+      }
+    };
+
+    // Calculate Completion Percentage
+    function updateProgress() {
+      let ids = ["fullName", "email", "mobile", "dob", "gender", "dept", "roleText"];
+      let filled = 0;
+      ids.forEach(function(id) {
+        if (document.getElementById(id).innerText.trim() !== "") {
+          filled++;
+        }
+      });
+
+      let percent = Math.round((filled / ids.length) * 100);
+      document.getElementById("progressBar").style.width = percent + "%";
+      document.getElementById("progressPercent").innerText = percent + "%";
+      document.getElementById("progressStatus").innerText = filled + " of " + ids.length + " fields completed";
+    }
+
+    // PDF Download via html2canvas & jsPDF
+    document.getElementById("downloadPDF").addEventListener("click", function () {
+      const profile = document.querySelector(".container");
+      html2canvas(profile, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#f8fafc"
+      }).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF("p", "mm", "a4");
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+        pdf.save("MeetHub_User_Profile.pdf");
+      });
+    });
+
+    // Initial Execution
+    updateProgress();
+  </script>
+</body>
+</html>

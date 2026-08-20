@@ -1,0 +1,779 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>MeetHub | Smart Meeting & Task Planner</title> 
+    <!-- Font Awesome --> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"> 
+     
+    <style> 
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            scroll-behavior: smooth; 
+        } 
+ 
+        body { 
+            background: #f8fafc; 
+            color: #1e293b; 
+            overflow-x: hidden; 
+        } 
+ 
+        /* NAVBAR */ 
+        header { 
+            width: 100%; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            z-index: 1000; 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); 
+        } 
+ 
+        .navbar { 
+            width: 90%; 
+            max-width: 1300px; 
+            margin: auto; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 16px 0; 
+        } 
+ 
+        .logo h2 { 
+            font-size: 26px; 
+            color: #6366f1; 
+            font-weight: 800; 
+        } 
+ 
+        .nav-links { 
+            display: flex; 
+            list-style: none; 
+            gap: 30px; 
+        } 
+ 
+        .nav-links a { 
+            text-decoration: none; 
+            color: #334155; 
+            font-weight: 600; 
+            font-size: 15px; 
+            transition: 0.3s; 
+        } 
+ 
+        .nav-links a:hover { 
+            color: #6366f1; 
+        } 
+ 
+        .nav-buttons { 
+            display: flex; 
+            gap: 12px; 
+        } 
+ 
+        .login-btn { 
+            text-decoration: none; 
+            padding: 10px 22px; 
+            border: 2px solid #6366f1; 
+            color: #6366f1; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            font-size: 14px; 
+            transition: 0.3s; 
+        } 
+ 
+        .login-btn:hover { 
+            background: #6366f1; 
+            color: white; 
+        } 
+ 
+        .signup-btn { 
+            text-decoration: none; 
+            padding: 10px 22px; 
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); 
+            color: white; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            font-size: 14px; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        } 
+ 
+        .signup-btn:hover { 
+            background: #4338ca; 
+        } 
+ 
+        /* HERO */ 
+        .hero { 
+            width: 90%; 
+            max-width: 1300px; 
+            margin: 120px auto 60px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            gap: 50px; 
+        } 
+ 
+        .hero-left { 
+            flex: 1; 
+        } 
+ 
+        .tag { 
+            display: inline-block; 
+            background: #e0e7ff; 
+            color: #4338ca; 
+            padding: 6px 14px; 
+            border-radius: 20px; 
+            font-size: 13px; 
+            font-weight: 700; 
+            margin-bottom: 20px; 
+        } 
+ 
+        .hero-left h1 { 
+            font-size: 48px; 
+            line-height: 56px; 
+            margin-bottom: 20px; 
+            color: #0f172a; 
+            font-weight: 800;
+        } 
+ 
+        .hero-left p { 
+            color: #475569; 
+            font-size: 16px; 
+            line-height: 26px; 
+            margin-bottom: 30px; 
+        } 
+ 
+        .hero-buttons { 
+            display: flex; 
+            gap: 15px; 
+            margin-bottom: 40px; 
+        } 
+ 
+        .primary-btn { 
+            text-decoration: none; 
+            padding: 14px 28px; 
+            border-radius: 8px; 
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); 
+            color: white; 
+            font-weight: bold; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.35);
+        } 
+ 
+        .primary-btn:hover { 
+            background: #4338ca; 
+        } 
+ 
+        .secondary-btn { 
+            text-decoration: none; 
+            padding: 14px 28px; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 8px; 
+            background: white; 
+            color: #1e293b; 
+            font-weight: bold; 
+            transition: 0.3s; 
+        } 
+ 
+        .secondary-btn:hover { 
+            border-color: #6366f1; 
+            color: #6366f1; 
+        } 
+ 
+        .hero-stats { 
+            display: flex; 
+            gap: 40px; 
+        } 
+ 
+        .hero-stats h2 { 
+            color: #4f46e5; 
+            font-size: 30px; 
+            font-weight: 800;
+        } 
+ 
+        .hero-stats span { 
+            color: #64748b; 
+            font-size: 14px; 
+            font-weight: 600;
+        } 
+ 
+        /* DASHBOARD CARD */ 
+        .hero-right { 
+            flex: 1; 
+            display: flex; 
+            justify-content: center; 
+        } 
+ 
+        .dashboard-card { 
+            width: 100%; 
+            max-width: 420px; 
+            background: white; 
+            padding: 28px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.15); 
+            border: 1px solid #e2e8f0;
+        } 
+ 
+        .card-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 20px; 
+            padding-bottom: 12px; 
+            border-bottom: 2px solid #f1f5f9; 
+        } 
+ 
+        .card-header h3 { 
+            font-size: 18px; 
+            color: #0f172a; 
+            font-weight: 700;
+        } 
+ 
+        .card-header i { 
+            font-size: 22px; 
+            color: #6366f1; 
+        } 
+ 
+        .meeting { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 14px 0; 
+            border-bottom: 1px solid #f1f5f9; 
+        } 
+ 
+        .meeting:last-child { 
+            border-bottom: none; 
+        } 
+ 
+        .meeting span { 
+            font-weight: bold; 
+            color: #4f46e5; 
+            font-size: 14px; 
+            background: #e0e7ff;
+            padding: 4px 10px;
+            border-radius: 6px;
+        } 
+ 
+        .meeting p { 
+            color: #1e293b; 
+            font-size: 14px; 
+            font-weight: 600;
+        } 
+ 
+        /* FEATURES */ 
+        .features { 
+            padding: 80px 10%; 
+            background: white; 
+        } 
+ 
+        .section-title { 
+            text-align: center; 
+            margin-bottom: 45px; 
+        } 
+ 
+        .section-title span { 
+            color: #6366f1; 
+            font-size: 13px; 
+            font-weight: 800; 
+            letter-spacing: 1.5px; 
+        } 
+ 
+        .section-title h2 { 
+            font-size: 34px; 
+            margin: 10px 0; 
+            color: #0f172a; 
+            font-weight: 800;
+        } 
+ 
+        .section-title p { 
+            color: #64748b; 
+            max-width: 600px; 
+            margin: auto; 
+            line-height: 24px; 
+        } 
+ 
+        .feature-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); 
+            gap: 25px; 
+        } 
+ 
+        .feature-card { 
+            background: #f8fafc; 
+            padding: 30px 25px; 
+            border-radius: 14px; 
+            text-align: center; 
+            transition: 0.3s; 
+            border: 1px solid #e2e8f0; 
+        } 
+ 
+        .border-blue   { border-top: 4px solid #6366f1; } 
+        .border-green  { border-top: 4px solid #10b981; } 
+        .border-orange { border-top: 4px solid #f59e0b; } 
+        .border-red    { border-top: 4px solid #ef4444; } 
+ 
+        .color-blue   { color: #6366f1 !important; } 
+        .color-green  { color: #10b981 !important; } 
+        .color-orange { color: #f59e0b !important; } 
+        .color-red    { color: #ef4444 !important; } 
+ 
+        .feature-card:hover { 
+            transform: translateY(-6px); 
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08); 
+            background: white; 
+        } 
+ 
+        .feature-card i { 
+            font-size: 36px; 
+            margin-bottom: 18px; 
+        } 
+ 
+        .feature-card h3 { 
+            font-size: 18px; 
+            margin-bottom: 10px; 
+            color: #0f172a; 
+            font-weight: 700;
+        } 
+ 
+        .feature-card p { 
+            color: #64748b; 
+            line-height: 22px; 
+            font-size: 14px; 
+        } 
+ 
+        /* ABOUT */ 
+        .about { 
+            padding: 80px 10%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            gap: 50px; 
+            background: #f8fafc;
+        } 
+ 
+        .about-left { 
+            flex: 1; 
+        } 
+ 
+        .about-left h2 { 
+            font-size: 34px; 
+            margin-bottom: 20px; 
+            color: #0f172a; 
+            font-weight: 800;
+        } 
+ 
+        .about-left p { 
+            color: #64748b; 
+            line-height: 26px; 
+            margin-bottom: 25px; 
+        } 
+ 
+        .about-points { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 14px; 
+        } 
+ 
+        .about-points div { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-size: 15px; 
+            color: #1e293b; 
+            font-weight: 700; 
+        } 
+ 
+        .about-points i { 
+            color: #10b981; 
+            font-size: 18px; 
+        } 
+ 
+        .about-right { 
+            flex: 1; 
+            display: flex; 
+            justify-content: center; 
+        } 
+ 
+        .glass-card { 
+            width: 360px; 
+            background: white; 
+            border-radius: 16px; 
+            padding: 28px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); 
+            border: 1px solid #e2e8f0; 
+        } 
+ 
+        .glass-card h3 { 
+            color: #0f172a; 
+            font-size: 20px; 
+            border-bottom: 2px solid #f1f5f9; 
+            padding-bottom: 12px; 
+            font-weight: 700;
+        } 
+ 
+        .glass-card p { 
+            margin: 12px 0; 
+            color: #475569; 
+            font-size: 14px; 
+        } 
+ 
+        .glass-card button { 
+            width: 100%; 
+            margin-top: 15px; 
+            padding: 12px; 
+            border: none; 
+            border-radius: 8px; 
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); 
+            color: white; 
+            font-size: 14px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        } 
+ 
+        .glass-card button:hover { 
+            background: #4338ca; 
+        } 
+ 
+        /* TESTIMONIAL */ 
+        .testimonial { 
+            padding: 80px 10%; 
+            background: white; 
+        } 
+ 
+        .testimonial-card { 
+            max-width: 800px; 
+            margin: 20px auto 0; 
+            background: #f8fafc; 
+            padding: 35px; 
+            border-radius: 16px; 
+            text-align: center; 
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); 
+        } 
+ 
+        .testimonial-card p { 
+            font-size: 16px; 
+            color: #475569; 
+            line-height: 28px; 
+            font-style: italic; 
+        } 
+ 
+        .testimonial-card h4 { 
+            margin-top: 18px; 
+            color: #4f46e5; 
+            font-size: 15px; 
+            font-weight: 700;
+        } 
+ 
+        /* CTA */ 
+        .cta { 
+            padding: 80px 10%; 
+            background: #1e1b4b; 
+            color: white; 
+            text-align: center; 
+        } 
+ 
+        .cta h2 { 
+            font-size: 36px; 
+            margin-bottom: 15px; 
+            font-weight: 800;
+        } 
+ 
+        .cta p { 
+            font-size: 15px; 
+            line-height: 26px; 
+            max-width: 600px; 
+            margin: 0 auto 28px; 
+            color: #c7d2fe; 
+        } 
+ 
+        .cta a { 
+            display: inline-block; 
+            text-decoration: none; 
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); 
+            color: white; 
+            padding: 14px 32px; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        } 
+ 
+        .cta a:hover { 
+            background: #4338ca; 
+        } 
+ 
+        /* FOOTER */ 
+        footer { 
+            background: #0f172a; 
+            color: white; 
+            padding: 60px 10% 25px; 
+        } 
+ 
+        .footer-content { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 40px; 
+        } 
+ 
+        .footer-box { 
+            display: flex; 
+            flex-direction: column; 
+        } 
+ 
+        .footer-box h2, .footer-box h3 { 
+            margin-bottom: 14px; 
+            font-weight: 700;
+        } 
+
+        .footer-box h2 {
+            color: #818cf8;
+        }
+ 
+        .footer-box p { 
+            color: #94a3b8; 
+            line-height: 24px; 
+            margin-bottom: 10px; 
+            font-size: 14px; 
+        } 
+ 
+        .footer-box a { 
+            text-decoration: none; 
+            color: #cbd5e1; 
+            margin: 6px 0; 
+            transition: 0.3s; 
+            font-size: 14px; 
+        } 
+ 
+        .footer-box a:hover { 
+            color: #818cf8; 
+        } 
+ 
+        .footer-box i { 
+            color: #818cf8; 
+            margin-right: 10px; 
+        } 
+ 
+        footer hr { 
+            border: none; 
+            height: 1px; 
+            background: #334155; 
+            margin: 30px 0 20px; 
+        } 
+ 
+        .copyright { 
+            text-align: center; 
+            color: #64748b; 
+            font-size: 13px; 
+        } 
+ 
+        @media (max-width: 992px) { 
+            .hero { 
+                flex-direction: column; 
+                text-align: center; 
+            } 
+            .hero-buttons, .hero-stats { 
+                justify-content: center; 
+            } 
+            .about { 
+                flex-direction: column; 
+            } 
+            .footer-content { 
+                grid-template-columns: 1fr; 
+            } 
+        } 
+    </style> 
+</head> 
+<body> 
+    <!-- ================= NAVBAR ================= --> 
+    <header> 
+        <nav class="navbar"> 
+            <div class="logo"> 
+                <h2>MeetHub</h2> 
+            </div> 
+            <ul class="nav-links"> 
+                <li><a href="#">Home</a></li> 
+                <li><a href="#features">Features</a></li> 
+                <li><a href="#about">About</a></li> 
+                <li><a href="#contact">Contact</a></li> 
+            </ul> 
+            <div class="nav-buttons"> 
+                <a href="{{ url_for('login') }}" class="login-btn">Login</a>
+                <a href="{{ url_for('signup') }}" class="signup-btn">Get Started</a>
+            </div> 
+        </nav> 
+    </header> 
+ 
+    <!-- ================= HERO ================= --> 
+    <section class="hero"> 
+        <div class="hero-left"> 
+            <span class="tag">Smart Collaboration Platform</span> 
+            <h1>Plan Better.<br>Meet Smarter.<br>Achieve Faster.</h1> 
+            <p> 
+                MeetHub helps teams, organizations, and professionals schedule meetings, assign tasks,  
+                collaborate in real time, and keep every project moving forward from one secure platform. 
+            </p> 
+            <div class="hero-buttons"> 
+                <a href="{{ url_for('signup') }}" class="primary-btn">Create Workspace</a> 
+                <a href="{{ url_for('login') }}" class="secondary-btn">Login</a> 
+            </div> 
+            <div class="hero-stats"> 
+                <div> 
+                    <h2>10K+</h2> 
+                    <span>Users</span> 
+                </div> 
+                <div> 
+                    <h2>5K+</h2> 
+                    <span>Meetings</span> 
+                </div> 
+                <div> 
+                    <h2>99%</h2> 
+                    <span>Productivity</span> 
+                </div> 
+            </div> 
+        </div> 
+        <div class="hero-right"> 
+            <div class="dashboard-card"> 
+                <div class="card-header"> 
+                    <h3>Today's Schedule</h3> 
+                    <i class="fa-solid fa-calendar-days"></i> 
+                </div> 
+                <div class="meeting"> 
+                    <span>09:30 AM</span> 
+                    <p>Project Planning Meeting</p> 
+                </div> 
+                <div class="meeting"> 
+                    <span>11:00 AM</span> 
+                    <p>UI Review Session</p> 
+                </div> 
+                <div class="meeting"> 
+                    <span>02:00 PM</span> 
+                    <p>Client Discussion</p> 
+                </div> 
+                <div class="meeting"> 
+                    <span>04:30 PM</span> 
+                    <p>Sprint Retrospective</p> 
+                </div> 
+            </div> 
+        </div> 
+    </section> 
+ 
+    <!-- ================= FEATURES ================= --> 
+    <section class="features" id="features"> 
+        <div class="section-title"> 
+            <span>WHY MEETHUB?</span> 
+            <h2>Everything You Need To Manage Meetings</h2> 
+            <p>A complete collaboration platform designed for businesses, startups, and organizations.</p> 
+        </div> 
+        <div class="feature-container"> 
+            <div class="feature-card border-blue"> 
+                <i class="fa-solid fa-calendar-check color-blue"></i> 
+                <h3>Smart Scheduling</h3> 
+                <p>Schedule meetings with reminders, recurring events, and automatic organization.</p> 
+            </div> 
+            <div class="feature-card border-green"> 
+                <i class="fa-solid fa-list-check color-green"></i> 
+                <h3>Task Management</h3> 
+                <p>Assign, monitor, and complete tasks together with your entire team.</p> 
+            </div> 
+            <div class="feature-card border-orange"> 
+                <i class="fa-solid fa-users color-orange"></i> 
+                <h3>Team Collaboration</h3> 
+                <p>Chat, share updates, and work together from one secure workspace.</p> 
+            </div> 
+            <div class="feature-card border-red"> 
+                <i class="fa-solid fa-chart-line color-red"></i> 
+                <h3>Analytics Dashboard</h3> 
+                <p>Track productivity, meeting history, and project progress with powerful reports.</p> 
+            </div> 
+        </div> 
+    </section> 
+ 
+    <!-- ================= ABOUT ================= --> 
+    <section class="about" id="about"> 
+        <div class="about-left"> 
+            <h2>Designed For Modern Teams</h2> 
+            <p> 
+                MeetHub combines meeting scheduling, task management, collaboration, and  
+                productivity tools into one modern, secure, and easy-to-use platform. 
+            </p> 
+            <div class="about-points"> 
+                <div><i class="fa-solid fa-circle-check"></i> Smart Meeting Planning</div> 
+                <div><i class="fa-solid fa-circle-check"></i> Secure Cloud Workspace</div> 
+                <div><i class="fa-solid fa-circle-check"></i> Easy Team Collaboration</div> 
+                <div><i class="fa-solid fa-circle-check"></i> Real-time Notifications</div> 
+                <div><i class="fa-solid fa-circle-check"></i> Productivity Reports</div> 
+            </div> 
+        </div> 
+        <div class="about-right"> 
+            <div class="glass-card"> 
+                <h3>Meeting Summary</h3> 
+                <br> 
+                <p><strong>Project:</strong> MeetHub Development</p> 
+                <p><strong>Members:</strong> 8 Participants</p> 
+                <p><strong>Status:</strong> Completed</p> 
+                <p><strong>Tasks:</strong> 12 Finished</p> 
+                <p><strong>Efficiency:</strong> 98%</p> 
+                <br> 
+                <button>View Details</button> 
+            </div> 
+        </div> 
+    </section> 
+ 
+    <!-- ================= TESTIMONIAL ================= --> 
+    <section class="testimonial"> 
+        <div class="section-title"> 
+            <span>TRUSTED BY TEAMS</span> 
+            <h2>What People Say</h2> 
+        </div> 
+        <div class="testimonial-card"> 
+            <p>"MeetHub transformed the way our organization manages meetings and projects. Everything is 
+now organized, collaborative and incredibly easy to use."</p> 
+            <h4>- Project Manager</h4> 
+        </div> 
+    </section> 
+ 
+    <!-- ================= CTA ================= --> 
+    <section class="cta"> 
+        <h2>Ready to Organize Your Team?</h2> 
+        <p>Join thousands of professionals already using MeetHub to manage meetings, tasks, and 
+collaboration from one platform.</p> 
+        <a href="{{ url_for('signup') }}">Create Free Account</a> 
+    </section> 
+ 
+    <!-- ================= FOOTER ================= --> 
+    <footer id="contact"> 
+        <div class="footer-content"> 
+            <div class="footer-box"> 
+                <h2>MeetHub</h2> 
+                <p>Plan. Meet. Collaborate. Achieve.</p> 
+                <p>MeetHub is a smart collaboration platform that helps individuals, students, startups and 
+organizations schedule meetings, manage projects and improve productivity.</p> 
+            </div> 
+            <div class="footer-box"> 
+                <h3>Quick Links</h3> 
+                <a href="#">Home</a> 
+                <a href="#features">Features</a> 
+                <a href="#about">About</a> 
+                <a href="#contact">Contact</a> 
+                <a href="{{ url_for('login') }}">Login</a> 
+                <a href="{{ url_for('signup') }}">Create Account</a> 
+            </div> 
+            <div class="footer-box"> 
+                <h3>Contact</h3> 
+                <p><i class="fa-solid fa-envelope"></i> support@meethub.com</p> 
+                <p><i class="fa-solid fa-phone"></i> +91 83900 01393</p> 
+                <p><i class="fa-solid fa-location-dot"></i> Pune, Maharashtra, India</p> 
+            </div> 
+        </div> 
+        <hr> 
+        <p class="copyright">&copy; 2026 MeetHub. All Rights Reserved.</p> 
+    </footer> 
+</body> 
+</html>

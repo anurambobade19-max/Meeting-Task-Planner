@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MeetHub - Edit & Reschedule Meeting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: #e0e7ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #1e1b4b;
+      --text-muted: #64748b;
+      --radius: 16px;
+      --shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      display: flex;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;a
+    }
+
+    /* SIDEBAR STYLING */
+    .sidebar {
+      width: 260px;
+      height: 100vh;
+      background: #1e1b4b;
+      padding: 20px 15px;
+      color: white;
+      position: fixed;
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 25px;
+      padding-left: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      text-decoration: none;
+      color: #c7d2fe;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+      background: #3730a3;
+      color: #ffffff;
+    }
+
+    .sidebar a i {
+      width: 20px;
+      text-align: center;
+    }
+
+    /* MAIN CONTENT */
+    .app-container {
+      margin-left: 260px;
+      width: calc(100% - 260px);
+      padding: 2.5rem 2rem;
+      max-width: 1000px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      color: white;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-banner h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-banner p {
+      color: #e0e7ff;
+      font-size: 0.9rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-main);
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      color: var(--text-main);
+      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fef3c7;
+      color: #b45309;
+      width: fit-content;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar">
+    <h2>Meeting Planner</h2>
+    <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="{{ url_for('landing') }}"><i class="fas fa-globe"></i> Landing Page</a>
+    <a href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt"></i> Login</a>
+    <a href="{{ url_for('signup') }}"><i class="fas fa-user-plus"></i> Signup</a>
+    <a href="{{ url_for('create_meeting') }}"><i class="fas fa-calendar-plus"></i> Create Meeting</a>
+    <a href="{{ url_for('edit_meeting') }}" class="active"><i class="fas fa-edit"></i> Edit Meeting</a>
+    <a href="{{ url_for('attendance', meeting_id=1) }}"><i class="fas fa-users"></i> Attendance</a>
+    <a href="{{ url_for('mom', meeting_id=1) }}"><i class="fas fa-file-alt"></i> Minutes of Meeting (MoM)</a>
+    <a href="{{ url_for('tasks') }}"><i class="fas fa-tasks"></i> Task Assign</a>
+    <a href="{{ url_for('previous_meetings') }}"><i class="fas fa-history"></i> Previous Meetings</a>
+    <a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> User Profile</a>
+    <a href="{{ url_for('manage') }}"><i class="fas fa-users-cog"></i> Users & Dept Management</a>
+  </div>
+
+  <div class="app-container">
+    <!-- HERO HEADER BANNER -->
+    <div class="hero-banner">
+      <h1>Edit & Reschedule Meeting</h1>
+      <p>Modify existing meeting details, update timings, or change locations.</p>
+    </div>
+
+    <!-- MAIN EDIT FORM PANEL -->
+    <div class="panel">
+      <div class="panel-title">
+        <i class="fas fa-edit" style="color: var(--primary);"></i>
+        <span>Update Meeting Information</span>
+      </div>
+
+      <!-- Flask Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div style="padding: 10px; border-radius: 8px; margin-bottom: 15px; font-weight: 600; background: #d1fae5; color: #065f46;">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('edit_meeting', meeting_id=meeting.id if meeting else 1) }}" method="POST">
+        
+        <!-- Select Existing Meeting -->
+        <div class="form-group">
+          <label>Select Meeting to Modify</label>
+          <select name="meeting_id" onchange="window.location.href='/edit_meeting/' + this.value">
+            {% set all_meetings = Meeting.query.all() %}
+            {% if all_meetings %}
+              {% for m in all_meetings %}
+                <option value="{{ m.id }}" {% if meeting and meeting.id == m.id %}selected{% endif %}>{{ m.title }} ({{ m.schedule_datetime.strftime('%d-%m-%Y %H:%M') if m.schedule_datetime else 'No Date' }})</option>
+              {% endfor %}
+            {% else %}
+              <option value="" disabled selected>-- No Scheduled Meetings Available --</option>
+            {% endif %}
+          </select>
+        </div>
+
+        <!-- Meeting Title -->
+        <div class="form-group">
+          <label>Meeting Title</label>
+          <input type="text" name="title" value="{{ meeting.title if meeting else '' }}" placeholder="Enter meeting title" required />
+        </div>
+
+        <!-- Date & Time Row -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Reschedule Date & Time</label>
+            <input type="datetime-local" name="schedule_datetime" 
+                   value="{{ meeting.schedule_datetime.strftime('%Y-%m-%dT%H:%M') if meeting and meeting.schedule_datetime else '' }}" required />
+          </div>
+
+          <div class="form-group">
+            <label>Location / Venue / Link</label>
+            <input type="text" name="location" value="{{ meeting.location if meeting else '' }}" placeholder="Conference Room A / Zoom Link" required />
+          </div>
+        </div>
+
+        <!-- Status Tag -->
+        <div class="form-group">
+          <label>Status Update</label>
+          <span class="status-badge"><i class="fas fa-sync-alt"></i> Will be updated to: Rescheduled</span>
+        </div>
+
+        <!-- Submit & Cancel Buttons -->
+        <div class="btn-group">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save Changes & Reschedule
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
